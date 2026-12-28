@@ -20,9 +20,13 @@ celulares/tablets físicos nem com o MINI60S físico.
 
 | Versão Android | Dispositivo/emulador | Perfil | Testes | Resultado |
 | --- | --- | --- | --- | --- |
-| API 31 (Android 12) | Emulador (CI, KVM) | Pixel 5 (celular) | unitários, instrumentados, acessibilidade | Ver `docs/RELATORIO-MISSAO-0.2.md` (execução da CI) |
-| API 34 (Android 14) | Emulador (CI, KVM) | Pixel 5 (celular) | instrumentados, acessibilidade, rotação, diagnóstico | Ver `docs/RELATORIO-MISSAO-0.2.md` |
-| API 34 (Android 14) | Emulador (CI, KVM) | Pixel C (tablet) | instrumentados, acessibilidade | Ver `docs/RELATORIO-MISSAO-0.2.md` |
+| API 31 (Android 12) | Emulador (CI, KVM) | Pixel 5 (celular) | 7 instrumentados (simulador, acessibilidade, compatibilidade) | Passou na GitHub Actions |
+| API 34 (Android 14) | Emulador (CI, KVM) | Pixel 5 (celular) | 7 instrumentados (simulador, acessibilidade, rotação, diagnóstico, assinatura) | Passou após corrigir a permissão `ACCESS_NETWORK_STATE` |
+| API 34 (Android 14) | Emulador (CI, KVM) | Pixel C (tablet) | 7 instrumentados | Passou na GitHub Actions |
+
+Na primeira execução em API 34, os dois emuladores falharam porque o JobScheduler com
+rede exige `ACCESS_NETWORK_STATE` no Android 14 e o app fechava na abertura. A
+permissão foi adicionada e a execução seguinte passou nos 3 emuladores.
 
 Testes instrumentados cobrem: fluxo completo do simulador pela interface,
 rótulos/altura dos controles nas 10 telas, rotação com campo preenchido,
