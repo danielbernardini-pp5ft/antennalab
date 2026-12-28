@@ -1,6 +1,5 @@
 package br.org.antennalab
 
-import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
@@ -12,6 +11,10 @@ import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import br.org.antennalab.ui.ConnectionActivity
 import br.org.antennalab.ui.HistoryActivity
 import br.org.antennalab.ui.MarkersActivity
@@ -72,7 +75,7 @@ class SimulatorUiTest {
             waitForText("ORIGEM: SIMULAÇÃO", 5_000)
             onView(withText(containsString("Reatância: apenas módulo"))).perform(scrollTo()).check(matches(anything()))
             onView(withText("Recalcular análise")).perform(scrollTo(), click())
-            waitForText("Reatância: apenas módulo", 5_000)
+            onView(withText(containsString("Reatância: apenas módulo"))).check(matches(anything()))
         }
 
         ActivityScenario.launch(MarkersActivity::class.java).use {
@@ -90,17 +93,9 @@ class SimulatorUiTest {
     }
 
     private fun waitForText(text: String, timeoutMs: Long) {
-        val deadline = SystemClock.uptimeMillis() + timeoutMs
-        var lastError: Throwable? = null
-        while (SystemClock.uptimeMillis() < deadline) {
-            try {
-                onView(withText(containsString(text))).check(matches(anything()))
-                return
-            } catch (exc: Throwable) {
-                lastError = exc
-                SystemClock.sleep(200)
-            }
-        }
-        throw AssertionError("Texto não encontrado em ${timeoutMs} ms: \"$text\"", lastError)
+        // UiAutomator aceita vários textos iguais na tela (status e prévia, por exemplo).
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val found = device.wait(Until.hasObject(By.textContains(text)), timeoutMs)
+        assertTrue("Texto não encontrado em ${timeoutMs} ms: \"$text\"", found)
     }
 }
