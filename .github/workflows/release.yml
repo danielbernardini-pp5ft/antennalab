@@ -88,7 +88,7 @@ jobs:
           VERSION_NAME="${{ steps.version.outputs.version_name }}"
           APK_NAME="antennalab-${VERSION_NAME}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
-          NOTES=$(git log -1 --pretty=%B | head -c 400)
+          NOTES=$(git tag -l --format='%(contents:subject)' "$GITHUB_REF_NAME")
           bash tools/release/generate-update-json.sh \
             "${{ steps.version.outputs.version_code }}" \
             "$VERSION_NAME" \
@@ -105,7 +105,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK_NAME="${{ steps.package.outputs.apk_name }}"
-          git log -1 --pretty=%B > release-notes.md
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > release-notes.md
           gh release create "$GITHUB_REF_NAME" "$APK_NAME" "${APK_NAME}.sha256" "update.json" \
             --title "AntennaLab ${{ steps.version.outputs.version_name }}" \
             --notes-file release-notes.md \
