@@ -124,7 +124,8 @@ Modificados:
 - `feature/diagnostics/src/test/kotlin/br/org/antennalab/diagnostics/DiagnosticsTest.kt`
 - `infra/diagnostics-relay/README.md`, `src/validation.js`, `src/worker.js`,
   `test-support/helpers.js`, `test/validation.test.js`, `test/worker.test.js`
-- `.github/workflows/instrumented.yml`
+- `.github/workflows/instrumented.yml`, `.github/workflows/release.yml`
+- `app/src/androidTest/java/br/org/antennalab/TestSupport.kt` (novo)
 - `README.md`, `docs/ATUALIZACOES.md`, `docs/DIAGNOSTICO.md`, `docs/INSTALACAO.md`,
   `docs/PRIVACIDADE.md`
 
@@ -147,6 +148,15 @@ GitHub Actions (`main`, commit `f8e0e00`):
   API 34 celular, API 34 tablet), 7 testes instrumentados cada.
 - Na primeira execução em API 34, os dois emuladores falharam com o crash de
   `ACCESS_NETWORK_STATE`; a correção foi aplicada e a execução seguinte passou.
+- Em uma execução de docs em `main`, os emuladores API 34 falharam de forma
+  intermitente com `RootViewWithoutFocusException` (a tela do emulador perdeu o
+  foco para um diálogo/bloqueio do sistema). Correção: o workflow acorda a tela,
+  remove o bloqueio e fixa a rotação antes dos testes, e cada teste (@Before)
+  chama `prepareDeviceForUiTests()` (`TestSupport.kt`) para acordar a tela,
+  remover o keyguard e fechar diálogos do sistema.
+- Workflow `Release assinada` (tag `v0.2.0`): sucesso em CI, Worker, 3 emuladores
+  e publicação; o mesmo commit também passou nos emuladores no `main` na
+  execução seguinte (`7730dd5`).
 
 ## 5. Situação do Cloudflare Worker
 
@@ -186,8 +196,16 @@ GitHub Actions (`main`, commit `f8e0e00`):
 - Tag: `v0.2.0`
 - URL: https://github.com/danielbernardini-pp5ft/antennalab/releases/tag/v0.2.0
 - APK: https://github.com/danielbernardini-pp5ft/antennalab/releases/download/v0.2.0/antennalab-0.2.0.apk
+  (4.745.441 bytes; SHA-256 `20aa97e5e536042bc55f10561c785bac63d504dea3c3635ed10d5a0461d6bea4`)
 - Manifesto: https://github.com/danielbernardini-pp5ft/antennalab/releases/latest/download/update.json
-  (os valores de SHA-256 e tamanho ficam no próprio `update.json` da release)
+  (`versionCode` 2, `versionName` 0.2.0, mesmo SHA-256 e tamanho)
+- Verificações no APK baixado: `apksigner` confirma signatário único
+  `CN=AntennaLab, OU=PP5FT, O=AntennaLab, C=BR`, certificado SHA-256
+  `9c1230c2b06cdf52a9e6710d49ff1311eeb370427a0dcc306713aaa3b9d116ee` (o mesmo da 0.1.0);
+  `sha256sum` e arquivo `.sha256` batem com o `update.json`.
+- Notas da release: texto da tag anotada `v0.2.0` (corrigido também o workflow
+  `release.yml` para rebuscar a tag anotada, pois o checkout do Actions a recria
+  apontando para o commit).
 
 ## 10. Pendências que dependem do proprietário / intervenção humana
 
