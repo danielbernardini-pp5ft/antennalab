@@ -42,6 +42,7 @@ antes de enviar e apagar relatórios locais quando quiser.
 | Permissão | Motivo |
 | --- | --- |
 | `INTERNET` | diagnóstico, atualização e verificação de versão por HTTPS |
+| `ACCESS_NETWORK_STATE` | exigida pelo Android 14 para agendar tarefas que esperam rede (JobScheduler) |
 | `REQUEST_INSTALL_PACKAGES` | abrir o instalador do Android para atualizações baixadas pelo app |
 | `POST_NOTIFICATIONS` | avisos do serviço de atualização/diagnóstico (Android 13+) |
 | `RECEIVE_BOOT_COMPLETED` | reagendar verificações periódicas após reiniciar |
