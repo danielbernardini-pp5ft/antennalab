@@ -1,0 +1,51 @@
+# Privacidade do AntennaLab
+
+## Resumo
+
+- O aplicativo funciona sem conta e sem login.
+- As medições ficam armazenadas apenas no aparelho, em armazenamento privado do app.
+- O diagnóstico é opcional, controlado pelo usuário, e nunca envia dados pessoais.
+- O aplicativo não contém token do GitHub nem de qualquer serviço.
+- Toda comunicação externa usa HTTPS.
+
+## Dados guardados no aparelho
+
+- Medições (frequência, ROE, R, |X|, |Z|, marcadores, observações): `filesDir/measurements`.
+- Configurações (envio automático, verificação de atualizações, último estado): SharedPreferences privadas.
+- Diagnóstico: eventos em `filesDir/diagnostics/events` e relatórios em `filesDir/diagnostics/reports`.
+- Backup do Android desativado (`android:allowBackup="false"`); exportação só por ação do usuário
+  (CSV, TXT, JSON via seletor de arquivos do Android).
+
+## Diagnóstico remoto (opt-in)
+
+- Desligado por padrão; o usuário liga em Diagnóstico ou Configurações.
+- Também é possível gerar e enviar um relatório manual.
+- Antes de gravar ou enviar, o app remove: tokens (`ghp_...`, `github_pat_...`), cabeçalhos
+  `Bearer`, campos `password/senha/token/secret/api_key`, e-mails e caminhos pessoais
+  (`C:\Users\<nome>`, `/home/<nome>`, `/Users/<nome>`).
+- O conteúdo de campos de texto do usuário e arquivos de medição não entra no relatório.
+- O Cloudflare Worker aplica o mesmo filtro novamente, limita tamanhos e registra o
+  relatório como issue no repositório público `danielbernardini-pp5ft/antennalab`.
+
+## O que o relatório do diagnóstico contém
+
+Versão e data de compilação do app, modelo do aparelho, versão do Android, dados do
+USB (VID, PID, chip), comando e resposta recentes do protocolo PC Link, eventos
+recentes, descrição do erro, pilha de erro e um identificador aleatório da instalação.
+
+## Permissões usadas
+
+| Permissão | Motivo |
+| --- | --- |
+| `INTERNET` | diagnóstico, atualização e verificação de versão por HTTPS |
+| `REQUEST_INSTALL_PACKAGES` | abrir o instalador do Android para atualizações baixadas pelo app |
+| `POST_NOTIFICATIONS` | avisos do serviço de atualização/diagnóstico (Android 13+) |
+| `RECEIVE_BOOT_COMPLETED` | reagendar verificações periódicas após reiniciar |
+
+Acesso USB é concedido pelo Android por dispositivo, com confirmação do usuário.
+Não são pedidas permissões de localização, contatos, câmera, microfone ou armazenamento externo.
+
+## Remoção
+
+Desinstalar o aplicativo remove todos os dados locais. Relatórios já enviados viram
+issues no GitHub e podem ser removidos pelo mantenedor do repositório.

@@ -1,0 +1,171 @@
+package br.org.antennalab.diagnostics
+
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/** Categorias de erro e eventos usados em relatórios e telas. */
+object DiagnosticsCategory {
+    const val APP_START = "app_start"
+    const val CRASH = "crash"
+    const val USB_CONNECT = "usb_connect"
+    const val USB_PERMISSION = "usb_permission"
+    const val USB_OPEN = "usb_open"
+    const val DEVICE_NOT_RECOGNIZED = "device_not_recognized"
+    const val SERIAL_ERROR = "serial_error"
+    const val PROTOCOL_TIMEOUT = "protocol_timeout"
+    const val PROTOCOL_RESPONSE = "protocol_response"
+    const val SCAN_ERROR = "scan_error"
+    const val CALCULATION_ERROR = "calculation_error"
+    const val UPDATE_ERROR = "update_error"
+    const val EXPORT_ERROR = "export_error"
+    const val DIAGNOSTICS_UPLOAD = "diagnostics_upload"
+    const val HISTORICO_ERROR = "history_error"
+}
+
+/** Um evento registrado antes ou durante um erro. */
+data class DiagnosticEvent(
+    val timestampMs: Long,
+    val type: String,
+    val module: String,
+    val message: String,
+    val detail: Map<String, String> = emptyMap(),
+)
+
+/** Troca de comando/resposta com o equipamento. */
+data class ProtocolExchange(
+    val command: String,
+    val response: String,
+    val durationMs: Long,
+    val note: String = "",
+)
+
+data class DiagnosticReport(
+    val id: String,
+    val createdAtMs: Long,
+    val category: String,
+    val module: String,
+    val description: String,
+    val simulated: Boolean,
+    val appVersionName: String,
+    val appVersionCode: Int,
+    val buildDate: String,
+    val androidVersion: String,
+    val deviceModel: String,
+    val usb: Map<String, String>,
+    val protocol: List<ProtocolExchange>,
+    val steps: List<DiagnosticEvent>,
+    val stackTrace: String,
+    val fingerprint: String,
+)
+
+enum class ReportStatus { PENDING, SENT, FAILED }
+
+data class ReportUploadState(
+    val reportId: String,
+    val status: ReportStatus = ReportStatus.PENDING,
+    val attempts: Int = 0,
+    val lastAttemptMs: Long = 0,
+    val issueNumber: Int? = null,
+    val issueUrl: String = "",
+    val lastError: String = "",
+)
+
+sealed class UploadOutcome {
+    data class Success(val issueNumber: Int?, val issueUrl: String = "") : UploadOutcome()
+    data class Retryable(val message: String) : UploadOutcome()
+    data class Permanent(val message: String) : UploadOutcome()
+}
+
+/** Filtro de privacidade aplicado antes de gravar ou enviar texto livre. */
+object PrivacyFilter {
+    private val ghToken = Regex("gh[pousr]_[A-Za-z0-9]{20,}")
+    private val ghFine = Regex("github_pat_[A-Za-z0-9_]{20,}")
+    private val bearer = Regex("(?i)Bearer\\s+[A-Za-z0-9._\\-]+")
+    private val genericToken = Regex("(?i)(token|senha|password|secret|chave)\\s*[=:]\\s*\\S+")
+    private val email = Regex("[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}")
+    private val winUserPath = Regex("(?i)[A-Z]:\\\\Users\\\\[^\\\\\\s\"']+")
+    private val unixHome = Regex("(?i)/(home|Users)/[^/\\s\"']+")
+    private val androidDataPath = Regex("/data/(user|data)/[^/\\s\"']+")
+
+    fun sanitize(text: String, maxLength: Int = 8_000): String {
+        if (text.isEmpty()) return text
+        var value = text
+        value = ghToken.replace(value, "<token>")
+        value = ghFine.replace(value, "<token>")
+        value = bearer.replace(value, "Bearer <token>")
+        value = genericToken.replace(value) { "${it.groupValues[1]}=<redacted>" }
+        value = email.replace(value, "<email>")
+        value = winUserPath.replace(value, "C:\\\\Users\\\\<usuario>")
+        value = unixHome.replace(value, "/<home>/<usuario>")
+        value = androidDataPath.replace(value, "/data/<app>")
+        return if (value.length > maxLength) value.take(maxLength) + "…[truncado]" else value
+    }
+
+    fun sanitizeMap(map: Map<String, String>, maxLength: Int = 500): Map<String, String> =
+        map.mapValues { sanitize(it.value, maxLength) }
+
+    fun sanitizeSteps(steps: List<DiagnosticEvent>, keep: Int = 80): List<DiagnosticEvent> =
+        steps.takeLast(keep).map {
+            it.copy(
+                message = sanitize(it.message, 1_000),
+                detail = sanitizeMap(it.detail),
+            )
+        }
+}
+
+/** Identificador determinístico para agrupar relatórios semelhantes no GitHub. */
+object Fingerprint {
+    fun compute(category: String, module: String, description: String, stackTrace: String): String {
+        val normalizedTrace = stackTrace.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("at ") || it.contains("br.org.antennalab") }
+            .take(8)
+            .joinToString("|")
+        val normalizedDescription = description
+            .replace(Regex("[0-9]+"), "#")
+            .trim()
+            .take(200)
+        val canonical = "$category|$module|$normalizedDescription|$normalizedTrace"
+        return sha256Hex(canonical.toByteArray(Charsets.UTF_8))
+    }
+
+    fun sha256Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+}
+
+/** Política de novas tentativas de envio. */
+object RetryPolicy {
+    private const val MINUTE = 60_000L
+    private const val HOUR = 60 * MINUTE
+
+    fun delayMs(attempt: Int): Long {
+        if (attempt <= 0) return 0
+        val base = MINUTE shl (attempt - 1).coerceIn(0, 10)
+        return base.coerceAtMost(12 * HOUR)
+    }
+
+    fun shouldRetry(attempts: Int): Boolean = attempts < 12
+
+    fun isDue(state: ReportUploadState, nowMs: Long): Boolean {
+        if (state.status == ReportStatus.SENT) return false
+        if (state.attempts == 0) return true
+        return nowMs - state.lastAttemptMs >= delayMs(state.attempts)
+    }
+}
+
+object ReportFormat {
+    fun isoUtc(timestampMs: Long): String {
+        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        format.timeZone = TimeZone.getTimeZone("UTC")
+        return format.format(Date(timestampMs))
+    }
+
+    fun statusText(state: ReportUploadState): String = when (state.status) {
+        ReportStatus.PENDING -> "Aguardando envio (tentativas: ${state.attempts})"
+        ReportStatus.SENT -> "Enviado" + (state.issueNumber?.let { " — problema número $it no GitHub" } ?: "")
+        ReportStatus.FAILED -> "Falha no envio: ${state.lastError.ifBlank { "erro desconhecido" }}"
+    }
+}

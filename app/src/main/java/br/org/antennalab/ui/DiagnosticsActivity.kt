@@ -1,0 +1,155 @@
+package br.org.antennalab.ui
+
+import android.os.Build
+import android.os.Bundle
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import br.org.antennalab.BuildConfig
+import br.org.antennalab.diagnostics.DiagnosticsCategory
+import br.org.antennalab.diagnostics.DiagnosticsUploadJobService
+import br.org.antennalab.diagnostics.ReportFormat
+import br.org.antennalab.diagnostics.UploadSummary
+
+class DiagnosticsActivity : AppCompatActivity() {
+
+    private lateinit var screen: ScreenBuilder
+    private lateinit var infoView: TextView
+    private lateinit var reportsContainer: LinearLayout
+    private lateinit var eventsView: TextView
+    private var uploading = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        screen = ScreenBuilder(this, "Diagnóstico")
+        screen.addText(
+            "O Diagnóstico registra informações do aplicativo, USB e protocolo para investigar problemas. " +
+                "Dados pessoais, senhas e tokens são filtrados antes de gravar ou enviar. " +
+                "O envio automático é opcional e fica desligado por padrão.",
+        )
+        infoView = screen.addText("", focusable = true)
+        screen.addCheckBox("Enviar diagnósticos automaticamente (opt-in)", antennaApp().settings.diagnosticsAutoSend) { checked ->
+            val app = antennaApp()
+            app.settings.diagnosticsAutoSend = checked
+            DiagnosticsUploadJobService.schedule(app, checked)
+            if (checked) DiagnosticsUploadJobService.scheduleNow(app)
+            app.diagnostics.event("diagnostics_auto", "feature.diagnostics", "Envio automático: ${if (checked) "ligado" else "desligado"}.")
+            screen.setStatus(if (checked) "Envio automático ligado." else "Envio automático desligado.")
+        }
+        screen.addButton("Gerar e enviar relatório manual") { generateAndSendManual() }
+        screen.addButton("Enviar relatórios pendentes agora") { uploadPending() }
+        screen.addButton("Atualizar lista") { refresh() }
+        screen.addButton("Remover relatórios já enviados") {
+            antennaApp().diagnostics.clearSentReports()
+            screen.setStatus("Relatórios já enviados removidos.")
+            refresh()
+        }
+        screen.addHeading("Relatórios")
+        reportsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        screen.addView(reportsContainer)
+        screen.addHeading("Eventos recentes")
+        eventsView = screen.addText("", focusable = true)
+        screen.attach()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh()
+    }
+
+    private fun refresh() {
+        val app = antennaApp()
+        val diag = app.diagnostics
+        val endpoint = BuildConfig.DIAGNOSTICS_ENDPOINT
+        infoView.text = buildString {
+            append("Versão: ${BuildConfig.VERSION_NAME} (código ${BuildConfig.VERSION_CODE}).\n")
+            append("Data da compilação: ${BuildConfig.BUILD_DATE}.\n")
+            append("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}).\n")
+            append("Aparelho: ${Build.MANUFACTURER} ${Build.MODEL}.\n")
+            append("Primeira inicialização: ${ReportFormat.isoUtc(app.settings.firstLaunchMs)}.\n")
+            append("Última abertura: ${ReportFormat.isoUtc(app.settings.lastOpenMs)}.\n")
+            append("Identificador da instalação (aleatório): ${app.settings.installationId}.\n")
+            append("Estado: ${if (app.controller.isConnected) (if (app.controller.isSimulated) "conectado ao simulador" else "conectado por USB") else "desconectado"}.\n")
+            append("Serviço de diagnóstico: ${if (endpoint.isBlank()) "não configurado neste build (relatórios ficam guardados no aparelho)" else endpoint}.\n")
+            append("Envio automático: ${if (app.settings.diagnosticsAutoSend) "ligado" else "desligado"}.")
+        }
+        val reports = diag.listReports()
+        reportsContainer.removeAllViews()
+        if (reports.isEmpty()) {
+            reportsContainer.addView(TextView(this).apply {
+                text = "Nenhum relatório guardado."
+                isFocusable = true
+            })
+        }
+        for (stored in reports) {
+            val r = stored.report
+            val view = TextView(this).apply {
+                text = buildString {
+                    append("${ReportFormat.isoUtc(r.createdAtMs)}. Categoria: ${r.category}. Módulo: ${r.module}. ")
+                    append("${r.description.take(160)}. ")
+                    append("Simulado: ${if (r.simulated) "sim" else "não"}. ")
+                    append("Estado: ${ReportFormat.statusText(stored.state)}.")
+                    if (stored.state.issueUrl.isNotBlank()) append(" Endereço: ${stored.state.issueUrl}.")
+                }
+                isFocusable = true
+                isFocusableInTouchMode = true
+                textSize = 15f
+                minHeight = dp(this@DiagnosticsActivity, 48)
+                setPadding(0, dp(this@DiagnosticsActivity, 6), 0, dp(this@DiagnosticsActivity, 6))
+            }
+            reportsContainer.addView(view)
+        }
+        val events = diag.recentEvents(12)
+        eventsView.text = if (events.isEmpty()) "Sem eventos." else events.joinToString("\n") {
+            "${ReportFormat.isoUtc(it.timestampMs)} [${it.type}] ${it.message.take(160)}"
+        }
+    }
+
+    private fun runUpload(forceAll: Boolean) {
+        if (uploading) return
+        uploading = true
+        screen.setStatus("Enviando relatórios…")
+        Thread {
+            val app = antennaApp()
+            val summary = try {
+                app.diagnostics.uploadPending(forceAll)
+            } catch (exc: Exception) {
+                app.diagnostics.event(
+                    DiagnosticsCategory.DIAGNOSTICS_UPLOAD,
+                    "feature.diagnostics",
+                    "Falha inesperada no envio: ${exc.message}",
+                )
+                UploadSummary(0, 1, exc.message ?: "erro desconhecido")
+            }
+            runOnUiThread {
+                uploading = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val text = when {
+                    summary.message.startsWith("Serviço") -> summary.message
+                    summary.sent > 0 && summary.failed == 0 -> "Relatórios enviados: ${summary.sent}."
+                    summary.sent > 0 -> "Relatórios enviados: ${summary.sent}; falhas: ${summary.failed}. ${summary.message}"
+                    summary.failed > 0 -> "Nenhum relatório enviado; falhas: ${summary.failed}. ${summary.message}"
+                    else -> "Nenhum relatório pendente para enviar neste momento."
+                }
+                screen.setStatus(text)
+                refresh()
+            }
+        }.start()
+    }
+
+    private fun generateAndSendManual() {
+        val app = antennaApp()
+        app.diagnostics.createReport(
+            category = "manual_report",
+            module = "feature.diagnostics",
+            description = "Relatório manual gerado pelo usuário. Estado da conexão: " +
+                (if (app.controller.isConnected) (if (app.controller.isSimulated) "simulador" else "USB") else "desconectado") + ".",
+            simulatedFlag = app.controller.isSimulated,
+        )
+        runUpload(forceAll = true)
+    }
+
+    private fun uploadPending() {
+        runUpload(forceAll = true)
+    }
+}
