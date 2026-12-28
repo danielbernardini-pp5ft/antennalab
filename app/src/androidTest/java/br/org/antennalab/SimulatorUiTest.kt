@@ -42,6 +42,7 @@ class SimulatorUiTest {
 
     @Before
     fun setUp() {
+        prepareDeviceForUiTests()
         app = ApplicationProvider.getApplicationContext()
         app.controller.disconnect()
         File(app.filesDir, "measurements").listFiles()?.forEach { it.delete() }

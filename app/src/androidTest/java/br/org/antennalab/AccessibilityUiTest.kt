@@ -18,6 +18,7 @@ import br.org.antennalab.ui.ToolsActivity
 import br.org.antennalab.ui.UpdateActivity
 import br.org.antennalab.ui.dp
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -30,6 +31,11 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 @LargeTest
 class AccessibilityUiTest {
+
+    @Before
+    fun setUp() {
+        prepareDeviceForUiTests()
+    }
 
     @Test
     fun todasAsTelasTemControlesRotuladosEAlvosDeToque() {

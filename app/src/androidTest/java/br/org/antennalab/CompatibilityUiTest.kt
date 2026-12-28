@@ -45,6 +45,7 @@ class CompatibilityUiTest {
 
     @Before
     fun setUp() {
+        prepareDeviceForUiTests()
         app = ApplicationProvider.getApplicationContext()
         device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         app.diagnostics.clearAllReports()
