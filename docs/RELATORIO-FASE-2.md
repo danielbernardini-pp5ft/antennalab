@@ -121,31 +121,35 @@ Infraestrutura (`infra/diagnostics-relay`, Node ESM, sem dependências externas)
 | APK debug (`:app:assembleDebug`) | gerado |
 | APK release assinado (`:app:assembleRelease`) | gerado, 4.734.325 bytes, `apksigner verify` OK (v2, RSA 4096) |
 | Geração de `update.json` por `tools/release/generate-update-json.sh` | JSON válido, SHA-256 conferido com `sha256sum` |
+| GitHub Actions `CI` no push da `main` (commit `95af242`) | sucesso: testes unitários + APK debug + Worker; APK debug como artefato |
+| GitHub Actions `Testes instrumentados (emulador)` no push da `main` (commit `95af242`) | sucesso no emulador API 31 (Pixel 5): `AccessibilityUiTest` (10 telas) e `SimulatorUiTest` (fluxo simulado completo, marcador e histórico) |
+| GitHub Actions `Release assinada` na tag `v0.1.0` | sucesso: CI + instrumentados + APK assinado + `apksigner verify` + publicação da GitHub Release |
+| Release `v0.1.0` publicada | assets `antennalab-0.1.0.apk` (4.734.441 bytes), `antennalab-0.1.0.apk.sha256` e `update.json`; SHA-256 `8dcf671869cd1784fb24d36d4982160e0390df1d56ce03f259778958a66ba3b8` igual ao manifesto; certificado do APK `9c1230c2...` igual à chave local |
+
+Observação: a primeira execução dos testes instrumentados falhou por ambiguidade do
+matcher do Espresso (status e prévia continham o mesmo texto). A espera de texto no
+`SimulatorUiTest` foi trocada por UiAutomator e a execução seguinte passou.
 
 ## 4. O que NÃO foi verificado
 
 - **MINI60S físico**: indisponível por decisão do projeto. Driver, protocolo e simulador
   foram testados; isso **não comprova** o funcionamento com o equipamento real.
 - **Instalação e execução do APK no POCO F2 Pro**: não havia aparelho ADB conectado
-  nesta máquina. O APK debug e o release assinado foram gerados e o release foi
-  verificado pelo `apksigner`; a instalação e a interface serão exercitadas no
-  emulador pela GitHub Actions e devem ser conferidas no aparelho.
+  nesta máquina. O fluxo visual foi exercitado no emulador API 31 pela GitHub Actions;
+  a instalação e a revisão no aparelho ainda devem ser feitas pelo mantenedor.
 - **TalkBack real**: os testes instrumentados verificam rótulos e alvos de toque, não
   substituem a revisão manual com TalkBack ligado no aparelho.
-- **Testes instrumentados locais**: compilam, mas não rodaram aqui por falta de
-  emulador/aparelho; rodam no workflow `instrumented.yml`.
 - **Deploy real do Worker / GitHub App**: o código e os testes locais estão prontos, mas
   o deploy depende de conta Cloudflare, criação do GitHub App e configuração de segredos
-  (passo a passo documentado).
-- **Release publicado**: depende do push para o GitHub e dos segredos de assinatura
-  configurados no repositório.
+  (passo a passo documentado). O endpoint de diagnóstico do release atual está vazio:
+  os relatórios ficam pendentes no aparelho até configurar `DIAGNOSTICS_URL`.
 
 ## 5. Próximos passos
 
 1. Configurar o GitHub App, o Worker e a variável `DIAGNOSTICS_URL` para ativar o
    recebimento de relatórios no GitHub Issues.
-2. Instalar o APK no POCO F2 Pro, percorrer as telas com TalkBack e registrar achados
-   (usando o próprio diagnóstico manual).
+2. Instalar o APK release no POCO F2 Pro, percorrer as telas com TalkBack e registrar
+   achados (usando o próprio diagnóstico manual).
 3. Quando houver MINI60S físico, validar o PC Link, o chip serial e uma varredura real;
    relatórios de erro chegarão como issues para correção com testes.
 4. Evoluir nas fases seguintes (mais ferramentas de RF, gráficos acessíveis, comparação de
