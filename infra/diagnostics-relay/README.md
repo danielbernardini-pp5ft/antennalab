@@ -4,6 +4,9 @@ Este Worker recebe relatórios do aplicativo, valida e limpa os dados e registra
 relatório como issue no repositório `danielbernardini-pp5ft/antennalab`.
 O APK não contém token do GitHub: só conhece o endereço HTTPS do Worker.
 
+Guias passo a passo com os comandos exatos: [`docs/DEPLOY-WORKER.md`](../../docs/DEPLOY-WORKER.md)
+(Cloudflare) e [`docs/GITHUB-APP.md`](../../docs/GITHUB-APP.md) (GitHub App).
+
 ## Endpoints
 
 | Método | Caminho | Resposta |

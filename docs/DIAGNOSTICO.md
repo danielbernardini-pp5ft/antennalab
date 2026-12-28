@@ -35,12 +35,20 @@ GitHub Issues (danielbernardini-pp5ft/antennalab) → análise pelo mantenedor/B
 
 - Identificador único do relatório e fingerprint (SHA-256 de categoria + módulo + descrição + pilha).
 - Categoria, módulo, descrição, se a execução foi **simulação** ou equipamento físico.
-- Versão do app, código de versão e data de compilação.
-- Modelo do aparelho e versão do Android.
-- Dados do USB (VID, PID, chip serial), quando houver.
+  Categorias: `crash`, `usb_connect`, `usb_permission`, `usb_open`, `device_not_recognized`,
+  `serial_error`, `protocol_timeout`, `protocol_response`, `scan_error`, `calculation_error`,
+  `update_error`, `export_error`, `diagnostics_upload`, `history_error`, `manual_report`.
+- Versão do AntennaLab, código de versão e data de compilação.
+- Fabricante e modelo do celular/tablet, versão do Android, API, arquiteturas (ABIs)
+  e suporte a USB Host (OTG) informado pelo aparelho.
+- Dados USB: VID, PID, fabricante e produto USB, interfaces e endpoints detectados,
+  estado da permissão, driver serial selecionado, baud 57600, formato 8N1 e timeouts.
 - Últimas trocas de protocolo (comando, resposta, duração) e eventos recentes.
 - Pilha de erro, quando existir.
 - Identificador aleatório da instalação (gerado no primeiro uso; não é dado pessoal).
+
+O relatório destina-se a identificar incompatibilidades por fabricante, modelo,
+versão Android, USB OTG e adaptador. O número de série do aparelho não é coletado.
 
 ## O que nunca é registrado ou enviado
 
@@ -53,19 +61,28 @@ GitHub Issues (danielbernardini-pp5ft/antennalab) → análise pelo mantenedor/B
 
 - **Automático (opt-in)**: desligado por padrão. Ligue em Diagnóstico ou Configurações.
   O JobScheduler envia os pendentes com backoff e exige rede.
-- **Manual**: botão "Gerar e enviar relatório manual" e "Enviar relatórios pendentes agora".
-- Relatórios nunca são descartados por falha de envio; relatórios já enviados podem ser removidos.
+- **Manual com prévia**: "Gerar relatório manual (ver antes de enviar)" cria o relatório,
+  mostra o conteúdo completo em uma janela acessível (com "Enviar agora" e "Fechar").
+- **Por relatório**: na lista, "Ver relatório de ..." mostra o conteúdo completo;
+  "Enviar relatório de ... agora" envia só aquele; "Apagar relatório de ..." apaga.
+- Relatórios nunca são descartados por falha de envio; "Remover relatórios já enviados"
+  e "Apagar todos os relatórios locais" (com confirmação) limpam manualmente.
+- Estado de cada relatório: Aguardando envio (com tentativas), Enviado (com número da
+  issue) ou Falha no envio (com o motivo).
 
 ## Configuração do endpoint
 
-1. Faça o deploy do Worker seguindo `infra/diagnostics-relay/README.md`.
+1. Faça o deploy do Worker seguindo [`DEPLOY-WORKER.md`](DEPLOY-WORKER.md) e crie o
+   GitHub App seguindo [`GITHUB-APP.md`](GITHUB-APP.md).
 2. Informe o endereço completo (termina em `/v1/reports`) de uma destas formas:
    - Local: `./gradlew :app:assembleDebug -PantennalabDiagnosticsUrl=https://.../v1/reports`
-     ou crie `antennalabDiagnosticsUrl=...` em `gradle.properties` (não versionado).
+     ou variável de ambiente `ANTENNALAB_DIAGNOSTICS_URL`.
    - GitHub Actions: variável de repositório `DIAGNOSTICS_URL`
      (`gh variable set DIAGNOSTICS_URL --body "https://.../v1/reports"`).
 3. Sem endpoint configurado, o app mostra "não configurado neste build" e mantém
    os relatórios pendentes no aparelho.
+
+Detalhes do Worker e do GitHub App: [`infra/diagnostics-relay/README.md`](../infra/diagnostics-relay/README.md).
 
 ## Onde analisar
 
@@ -75,6 +92,7 @@ corpo; issues fechadas não recebem novos comentários (uma reincidência abre n
 
 ## Diagnóstico local no aparelho
 
-Tela Diagnóstico: versão, data de compilação, Android, aparelho, datas de primeira
-abertura e última abertura, identificador da instalação, estado da conexão, estado do
-serviço, lista de relatórios com estado e link da issue, e eventos recentes.
+Tela Diagnóstico: versão, data de compilação, fabricante/modelo, Android (versão e API),
+arquiteturas, suporte a USB Host, datas de primeira abertura e última abertura,
+identificador da instalação, estado da conexão, estado do serviço, lista de relatórios
+com estado, prévia, envio individual e exclusão, e eventos recentes.

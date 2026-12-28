@@ -13,7 +13,15 @@ export function samplePayload(overrides = {}) {
     simulated: true,
     fingerprint: "a".repeat(64),
     app: { version_name: "0.1.0", version_code: 1, build_date: "2026-12-28T10:00:00Z" },
-    device: { model: "Xiaomi lmi", android: "Android 12 (API 31)" },
+    device: {
+      manufacturer: "Xiaomi",
+      model: "Xiaomi lmi",
+      android: "Android 12 (API 31)",
+      android_release: "12",
+      sdk_int: 31,
+      abis: "arm64-v8a, armeabi-v7a",
+      usb_host: "sim",
+    },
     usb: { vid: "0403", pid: "6001", chip: "Ftdi" },
     install_id: "install-abc123",
     protocol: [

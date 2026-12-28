@@ -8,14 +8,22 @@
 2. O manifesto informa `versionCode`, `versionName`, `apkUrl`, `sha256`, `sizeBytes`,
    `releaseNotes` e `publishedAt`. O app só aceita HTTPS, `versionCode` maior que o
    instalado, SHA-256 válido e tamanho dentro do limite.
-3. O APK é baixado para armazenamento privado do app, conferido (tamanho e SHA-256)
-   e aberto no instalador oficial do Android via FileProvider + Intent.
-4. A instalação sempre depende da confirmação do usuário. Na primeira vez, o Android
+3. O APK é baixado para armazenamento privado do app, conferido (tamanho e SHA-256),
+   e o app confere também o **pacote** e a **assinatura** do APK baixado contra a versão
+   instalada (`UpdateManager.verifyApkSignature`). Se a chave for diferente, a instalação
+   é bloqueada com mensagem clara e o erro vai para o Diagnóstico.
+4. O APK verificado é aberto no instalador oficial do Android via FileProvider + Intent.
+5. A instalação sempre depende da confirmação do usuário. Na primeira vez, o Android
    pede permissão "instalar aplicativos desconhecidos" para o AntennaLab.
-5. Atualizar o mesmo pacote (`br.org.antennalab`) preserva os dados do app: histórico
+6. Atualizar o mesmo pacote (`br.org.antennalab`) preserva os dados do app: histórico
    de medições, configurações, relatórios de diagnóstico e identificador da instalação.
-6. O APK debug usa o identificador `br.org.antennalab.debug`; ele é outro aplicativo e
+7. O APK debug usa o identificador `br.org.antennalab.debug`; ele é outro aplicativo e
    não recebe as atualizações do canal release.
+8. Quando a verificação periódica encontra uma versão nova, a tela inicial mostra
+   "Atualização X disponível. Abra Atualização para baixar e instalar."
+9. Falhas de rede, manifesto inválido, HTTP diferente de 2xx, tamanho divergente,
+   SHA-256 divergente, pacote errado, assinatura diferente e falta de permissão para
+   instalar geram mensagens acessíveis e relatório na categoria `update_error`.
 
 ## Chave de assinatura
 

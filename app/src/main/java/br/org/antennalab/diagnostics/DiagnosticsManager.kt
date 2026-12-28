@@ -1,6 +1,7 @@
 package br.org.antennalab.diagnostics
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import br.org.antennalab.BuildConfig
 import br.org.antennalab.data.SettingsStore
@@ -113,6 +114,11 @@ class DiagnosticsManager(
             buildDate = BuildConfig.BUILD_DATE,
             androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
             deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}",
+            deviceManufacturer = Build.MANUFACTURER ?: "",
+            androidRelease = Build.VERSION.RELEASE ?: "",
+            sdkInt = Build.VERSION.SDK_INT,
+            abis = Build.SUPPORTED_ABIS?.joinToString(", ") ?: "",
+            usbHostSupported = usbHostSupportText(),
             usb = PrivacyFilter.sanitizeMap(usbSnapshot),
             protocol = protocolExchanges.toList(),
             steps = PrivacyFilter.sanitizeSteps(events.toList()),
@@ -123,6 +129,9 @@ class DiagnosticsManager(
         pruneOldReports()
         return report
     }
+
+    fun usbHostSupportText(): String =
+        if (appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)) "sim" else "não informado pelo aparelho"
 
     @Synchronized
     private fun pruneOldReports() {
@@ -181,6 +190,13 @@ class DiagnosticsManager(
         }
     }
 
+    @Synchronized
+    fun clearAllReports() {
+        for (stored in listReports()) {
+            deleteReport(stored.report.id)
+        }
+    }
+
     /**
      * Envia relatórios pendentes que estejam no horário (política de novas tentativas).
      * [forceAll] ignora o horário e tenta todos os pendentes.
@@ -231,6 +247,47 @@ class DiagnosticsManager(
             }
         }
         return UploadSummary(sent, failed, lastError)
+    }
+
+    /**
+     * Envia um relatório específico agora, sem esperar o horário da política de novas tentativas.
+     * Usado quando o usuário confere a prévia e escolhe "Enviar agora".
+     */
+    fun uploadReport(reportId: String, forceAll: Boolean = true): UploadSummary {
+        if (!uploader.isConfigured) {
+            return UploadSummary(0, 0, "Serviço de diagnóstico não configurado neste build.")
+        }
+        val stored = synchronized(this) { listReports().firstOrNull { it.report.id == reportId } }
+            ?: return UploadSummary(0, 0, "Relatório não encontrado no aparelho.")
+        val state = synchronized(this) { stateOf(reportId) ?: stored.state }
+        if (state.status == ReportStatus.SENT && !forceAll) {
+            return UploadSummary(0, 0, "Relatório já enviado.")
+        }
+        val newState = state.copy(
+            attempts = state.attempts + 1,
+            lastAttemptMs = System.currentTimeMillis(),
+        )
+        return when (val outcome = uploader.upload(stored.report, settings.installationId)) {
+            is UploadOutcome.Success -> {
+                saveState(
+                    newState.copy(
+                        status = ReportStatus.SENT,
+                        issueNumber = outcome.issueNumber,
+                        issueUrl = outcome.issueUrl,
+                        lastError = "",
+                    ),
+                )
+                UploadSummary(1, 0, "")
+            }
+            is UploadOutcome.Retryable -> {
+                saveState(newState.copy(status = ReportStatus.PENDING, lastError = outcome.message))
+                UploadSummary(0, 1, outcome.message)
+            }
+            is UploadOutcome.Permanent -> {
+                saveState(newState.copy(status = ReportStatus.FAILED, lastError = outcome.message))
+                UploadSummary(0, 1, outcome.message)
+            }
+        }
     }
 
     @Synchronized
@@ -302,8 +359,13 @@ class DiagnosticsManager(
             put(
                 "device",
                 JSONObject()
+                    .put("manufacturer", r.deviceManufacturer)
                     .put("model", r.deviceModel)
-                    .put("android", r.androidVersion),
+                    .put("android", r.androidVersion)
+                    .put("android_release", r.androidRelease)
+                    .put("sdk_int", r.sdkInt)
+                    .put("abis", r.abis)
+                    .put("usb_host", r.usbHostSupported),
             )
             put("usb", JSONObject(r.usb))
             put(
@@ -384,6 +446,11 @@ class DiagnosticsManager(
                 buildDate = app.optString("build_date"),
                 androidVersion = device.optString("android"),
                 deviceModel = device.optString("model"),
+                deviceManufacturer = device.optString("manufacturer", ""),
+                androidRelease = device.optString("android_release", ""),
+                sdkInt = device.optInt("sdk_int", 0),
+                abis = device.optString("abis", ""),
+                usbHostSupported = device.optString("usb_host", ""),
                 usb = usb,
                 protocol = protocol,
                 steps = steps,

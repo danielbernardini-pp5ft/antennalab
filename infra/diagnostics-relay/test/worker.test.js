@@ -73,6 +73,10 @@ test("GET /health responde ok e não chama o GitHub", async () => {
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.status, "ok");
+    assert.equal(body.configured, true);
+    const incomplete = await (await worker.fetch(new Request("https://w.example/health"), makeEnv({ GITHUB_PRIVATE_KEY: "" }))).json();
+    assert.equal(incomplete.status, "ok");
+    assert.equal(incomplete.configured, false);
     assert.equal(mock.calls.length, 0);
   } finally {
     mock.restore();

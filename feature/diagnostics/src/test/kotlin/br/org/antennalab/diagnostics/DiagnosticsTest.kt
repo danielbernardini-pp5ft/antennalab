@@ -81,6 +81,63 @@ class DiagnosticsTest {
     }
 
     @Test
+    fun classifiesConnectionErrorsByMessage() {
+        assertEquals(DiagnosticsCategory.USB_PERMISSION, DiagnosticsCategory.classifyConnectError("Permissão de acesso ao USB negada."))
+        assertEquals(DiagnosticsCategory.PROTOCOL_TIMEOUT, DiagnosticsCategory.classifyConnectError("Tempo esgotado esperando o prompt."))
+        assertEquals(DiagnosticsCategory.PROTOCOL_RESPONSE, DiagnosticsCategory.classifyConnectError("Resposta inesperada do aparelho: xyz"))
+        assertEquals(DiagnosticsCategory.SERIAL_ERROR, DiagnosticsCategory.classifyConnectError("Falha ao abrir a porta serial USB: erro"))
+        assertEquals(DiagnosticsCategory.SERIAL_ERROR, DiagnosticsCategory.classifyConnectError("Dispositivo USB não tem driver serial compatível"))
+        assertEquals(DiagnosticsCategory.DEVICE_NOT_RECOGNIZED, DiagnosticsCategory.classifyConnectError("O equipamento não respondeu ao teste de protocolo do MINI60S/SARK100."))
+        assertEquals(DiagnosticsCategory.USB_CONNECT, DiagnosticsCategory.classifyConnectError("Não foi possível abrir o dispositivo USB."))
+    }
+
+    @Test
+    fun classifiesScanErrorsByMessage() {
+        assertEquals(DiagnosticsCategory.PROTOCOL_TIMEOUT, DiagnosticsCategory.classifyScanError("Tempo esgotado esperando dados da varredura."))
+        assertEquals(DiagnosticsCategory.PROTOCOL_RESPONSE, DiagnosticsCategory.classifyScanError("Resposta inesperada do aparelho: linha"))
+        assertEquals(DiagnosticsCategory.SERIAL_ERROR, DiagnosticsCategory.classifyScanError("Cabo desconectado no meio da varredura (simulado)."))
+        assertEquals(DiagnosticsCategory.SERIAL_ERROR, DiagnosticsCategory.classifyScanError("Falha ao ler da porta serial USB: erro"))
+        assertEquals(DiagnosticsCategory.SCAN_ERROR, DiagnosticsCategory.classifyScanError("O aparelho respondeu com erro: expected step val"))
+    }
+
+    @Test
+    fun previewShowsDeviceUsbProtocolAndSimulationFlag() {
+        val report = DiagnosticReport(
+            id = "r-1",
+            createdAtMs = 1_700_000_000_000,
+            category = "manual_report",
+            module = "feature.diagnostics",
+            description = "Relatório manual.",
+            simulated = true,
+            appVersionName = "0.2.0",
+            appVersionCode = 2,
+            buildDate = "2026-12-28T00:00:00Z",
+            androidVersion = "Android 13 (API 33)",
+            deviceModel = "Samsung SM-T500",
+            usb = mapOf("vid" to "0403", "pid" to "6001", "chip_serial" to "Ftdi"),
+            protocol = listOf(ProtocolExchange("scan 7000000 7200000 25000", "Start", 12, "simulado")),
+            steps = listOf(DiagnosticEvent(1_700_000_000_000, "app_state", "app", "Iniciado")),
+            stackTrace = "java.lang.Exception: falha",
+            fingerprint = "a".repeat(64),
+            deviceManufacturer = "Samsung",
+            androidRelease = "13",
+            sdkInt = 33,
+            abis = "arm64-v8a",
+            usbHostSupported = "sim",
+        )
+        val text = ReportFormat.preview(report, ReportUploadState("r-1"))
+        assertTrue(text.contains("Samsung SM-T500"))
+        assertTrue(text.contains("Android 13 (API 33)"))
+        assertTrue(text.contains("arm64-v8a"))
+        assertTrue(text.contains("USB Host (OTG): sim"))
+        assertTrue(text.contains("chip_serial=Ftdi"))
+        assertTrue(text.contains("SIMULAÇÃO"))
+        assertTrue(text.contains("scan 7000000 7200000 25000"))
+        assertTrue(text.contains("Aguardando envio"))
+        assertTrue(text.contains("Pilha de erro"))
+    }
+
+    @Test
     fun sanitizesStepsKeepingLastOnes() {
         val steps = (1..100).map {
             DiagnosticEvent(it.toLong(), "event", "mod", "token=segredo$it caminho C:\\Users\\Daniel\\x")

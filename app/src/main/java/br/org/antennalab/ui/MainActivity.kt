@@ -10,11 +10,14 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var screen: ScreenBuilder
     private lateinit var connectionText: TextView
+    private lateinit var updateText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         screen = ScreenBuilder(this, "AntennaLab — RF & Antenna Analyzer", showBack = false)
         connectionText = screen.addText("", focusable = true)
+        updateText = screen.addText("", focusable = true, liveRegion = true)
+        updateText.visibility = android.view.View.GONE
         screen.addText("Versão ${BuildConfig.VERSION_NAME} (código ${BuildConfig.VERSION_CODE})")
 
         screen.addButton("Conexão") { open(ConnectionActivity::class.java) }
@@ -48,6 +51,14 @@ class MainActivity : AppCompatActivity() {
                 "Desconectado. Abra Conexão para conectar o MINI60S ou usar o simulador."
         }
         connectionText.text = status
+        val available = app.updater.availableManifest()
+        if (available != null) {
+            updateText.text = "Atualização ${available.versionName} disponível. Abra Atualização para baixar e instalar."
+            updateText.visibility = android.view.View.VISIBLE
+        } else {
+            updateText.text = ""
+            updateText.visibility = android.view.View.GONE
+        }
     }
 
     private fun open(cls: Class<*>) {

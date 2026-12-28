@@ -171,6 +171,8 @@ class AppUnitTest {
         val server = TinyHttpServer { request ->
             when {
                 request.requestLine.contains("/500") -> TinyResponse(500, "erro interno")
+                request.requestLine.contains("/429") -> TinyResponse(429, """{"error":"rate_limited"}""")
+                request.requestLine.contains("/408") -> TinyResponse(408, """{"error":"timeout"}""")
                 else -> TinyResponse(400, """{"error":"campo inválido"}""")
             }
         }
@@ -179,6 +181,8 @@ class AppUnitTest {
             val report = sampleReport()
             val retry = DiagnosticsUploader("$base/500", allowInsecureHttp = true).upload(report, "id")
             assertTrue(retry is UploadOutcome.Retryable)
+            assertTrue(DiagnosticsUploader("$base/429", allowInsecureHttp = true).upload(report, "id") is UploadOutcome.Retryable)
+            assertTrue(DiagnosticsUploader("$base/408", allowInsecureHttp = true).upload(report, "id") is UploadOutcome.Retryable)
             val permanent = DiagnosticsUploader("$base/400", allowInsecureHttp = true).upload(report, "id")
             assertTrue(permanent is UploadOutcome.Permanent)
             assertTrue((permanent as UploadOutcome.Permanent).message.contains("400"))
@@ -216,6 +220,30 @@ class AppUnitTest {
         assertTrue(payload.getBoolean("simulated"))
         val json = uploader.buildPayload(sampleReport().copy(simulated = true), "id")
         assertTrue(json.getBoolean("simulated"))
+    }
+
+    @Test
+    fun reportJsonRoundTripKeepsAndroidDeviceAndUsbHost() {
+        val report = sampleReport().copy(
+            deviceManufacturer = "Samsung",
+            androidRelease = "13",
+            sdkInt = 33,
+            abis = "arm64-v8a, armeabi-v7a",
+            usbHostSupported = "sim",
+        )
+        val json = DiagnosticsManager.reportToJson(report)
+        val device = json.getJSONObject("device")
+        assertEquals("Samsung", device.getString("manufacturer"))
+        assertEquals("13", device.getString("android_release"))
+        assertEquals(33, device.getInt("sdk_int"))
+        assertEquals("arm64-v8a, armeabi-v7a", device.getString("abis"))
+        assertEquals("sim", device.getString("usb_host"))
+        val parsed = DiagnosticsManager.reportFromJson(json)
+        assertEquals("Samsung", parsed.deviceManufacturer)
+        assertEquals("13", parsed.androidRelease)
+        assertEquals(33, parsed.sdkInt)
+        assertEquals("arm64-v8a, armeabi-v7a", parsed.abis)
+        assertEquals("sim", parsed.usbHostSupported)
     }
 
     private fun sampleReport() = br.org.antennalab.diagnostics.DiagnosticReport(

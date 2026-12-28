@@ -1,6 +1,8 @@
 package br.org.antennalab
 
+import android.content.Context
 import android.hardware.usb.UsbDevice
+import android.hardware.usb.UsbManager
 import android.os.Handler
 import android.os.Looper
 import br.org.antennalab.data.MeasurementCodec
@@ -15,6 +17,7 @@ import br.org.antennalab.domain.Measurement
 import br.org.antennalab.domain.SweepPoint
 import br.org.antennalab.domain.SweepRequest
 import br.org.antennalab.transport.LoggingTransport
+import br.org.antennalab.transport.UsbDiagnostics
 import br.org.antennalab.transport.UsbSerialTransport
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -78,12 +81,12 @@ class LabController(private val app: AntennaLabApp) {
         Thread {
             val description = UsbSerialTransport.describe(device)
             val chip = UsbSerialTransport.chipName(device)
-            val usbMap = mapOf(
-                "vid" to UsbSerialTransport.hex(device.vendorId),
-                "pid" to UsbSerialTransport.hex(device.productId),
-                "descricao" to description,
-                "chip" to (chip ?: "desconhecido"),
-            )
+            val usbManager = app.getSystemService(Context.USB_SERVICE) as? UsbManager
+            val usbMap = UsbDiagnostics.describe(
+                device = device,
+                permissionGranted = UsbDiagnostics.permissionText(usbManager, device),
+                chipName = chip,
+            ) + mapOf("descricao" to description)
             app.diagnostics.simulated = false
             app.diagnostics.usbSnapshot = usbMap
             app.diagnostics.event(
@@ -159,11 +162,10 @@ class LabController(private val app: AntennaLabApp) {
             } catch (_: Exception) {
             }
             val message = exc.message ?: exc.javaClass.simpleName
-            val category = when {
-                message.contains("não respondeu", ignoreCase = true) ||
-                    message.contains("não reconhecido", ignoreCase = true) -> DiagnosticsCategory.DEVICE_NOT_RECOGNIZED
-                simulated -> DiagnosticsCategory.DEVICE_NOT_RECOGNIZED
-                else -> DiagnosticsCategory.USB_CONNECT
+            val category = if (simulated) {
+                DiagnosticsCategory.DEVICE_NOT_RECOGNIZED
+            } else {
+                DiagnosticsCategory.classifyConnectError(message)
             }
             app.diagnostics.report(
                 category,
@@ -276,7 +278,7 @@ class LabController(private val app: AntennaLabApp) {
                 sweepRunning = false
                 val message = exc.message ?: exc.javaClass.simpleName
                 app.diagnostics.report(
-                    DiagnosticsCategory.SCAN_ERROR,
+                    DiagnosticsCategory.classifyScanError(message),
                     "device.sark100",
                     "Falha na varredura: $message",
                     exc,
@@ -299,7 +301,7 @@ class LabController(private val app: AntennaLabApp) {
             } catch (exc: Exception) {
                 val message = exc.message ?: exc.javaClass.simpleName
                 app.diagnostics.report(
-                    DiagnosticsCategory.SCAN_ERROR,
+                    DiagnosticsCategory.classifyScanError(message),
                     "device.sark100",
                     "Falha na medição pontual: $message",
                     exc,

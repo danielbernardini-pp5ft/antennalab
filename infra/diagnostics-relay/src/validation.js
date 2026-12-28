@@ -9,20 +9,22 @@ export const MAX_BODY_BYTES = 128 * 1024;
 const CATEGORY_RE = /^[a-z0-9_]{1,64}$/;
 const ID_RE = /^[A-Za-z0-9_-]{6,100}$/;
 const FINGERPRINT_RE = /^[0-9a-f]{64}$/;
+// Categorias emitidas pelo app (DiagnosticsCategory em :feature:diagnostics).
 const CATEGORIES = new Set([
   "crash",
-  "usb_open",
   "usb_connect",
   "usb_permission",
+  "usb_open",
   "device_not_recognized",
-  "protocol_error",
+  "serial_error",
+  "protocol_timeout",
+  "protocol_response",
   "scan_error",
   "calculation_error",
-  "export_error",
-  "historico_error",
-  "config_error",
-  "diagnostics_upload",
   "update_error",
+  "export_error",
+  "diagnostics_upload",
+  "history_error",
   "manual_report",
 ]);
 
@@ -150,8 +152,13 @@ export function validateReport(payload) {
       buildDate: asInline(app.build_date, 40),
     },
     device: {
+      manufacturer: asInline(device.manufacturer, 80),
       model: asInline(device.model, 120) || "desconhecido",
       android: asInline(device.android, 80) || "desconhecido",
+      androidRelease: asInline(device.android_release, 40),
+      sdkInt: Number.isFinite(Number(device.sdk_int)) ? Math.trunc(Number(device.sdk_int)) : 0,
+      abis: asInline(device.abis, 120),
+      usbHost: asInline(device.usb_host, 40),
     },
     usb,
     protocol,
@@ -183,8 +190,14 @@ export function buildIssue(report) {
   lines.push(`| Data da compilação | ${report.app.buildDate || "não informada"} |`);
   lines.push(`| Execução | ${report.simulated ? "SIMULAÇÃO (sem hardware)" : "equipamento físico informado pelo app"} |`);
   lines.push(`| Recebido em | ${new Date(report.createdAtMs).toISOString()} |`);
-  lines.push(`| Android | ${report.device.android} |`);
-  lines.push(`| Aparelho | ${report.device.model} |`);
+  const androidText = report.device.androidRelease || report.device.sdkInt > 0
+    ? `${report.device.androidRelease} (API ${report.device.sdkInt})`
+    : report.device.android;
+  lines.push(`| Android | ${androidText} |`);
+  const deviceText = [report.device.manufacturer, report.device.model].filter(Boolean).join(" ");
+  lines.push(`| Aparelho | ${deviceText || "desconhecido"} |`);
+  if (report.device.abis) lines.push(`| Arquiteturas | ${report.device.abis} |`);
+  if (report.device.usbHost) lines.push(`| Suporte a USB Host (OTG) | ${report.device.usbHost} |`);
   lines.push(`| ID do relatório | ${report.reportId} |`);
   lines.push(`| Instalação (aleatória) | ${report.installId || "não informada"} |`);
   const usbEntries = Object.entries(report.usb);
@@ -242,7 +255,7 @@ export function buildDuplicateComment(report) {
     "",
     `- Versão do app: ${report.app.versionName} (código ${report.app.versionCode})`,
     `- Execução: ${report.simulated ? "SIMULAÇÃO" : "equipamento físico informado pelo app"}`,
-    `- Aparelho: ${report.device.model} (${report.device.android})`,
+    `- Aparelho: ${[report.device.manufacturer, report.device.model].filter(Boolean).join(" ") || "desconhecido"} (${report.device.android})`,
     `- ID do relatório: ${report.reportId}`,
     `- Descrição: ${report.description.replace(/[\r\n]+/g, " ").slice(0, 300)}`,
   ].join("\n");

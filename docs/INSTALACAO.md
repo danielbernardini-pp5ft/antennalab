@@ -1,6 +1,10 @@
 # Instalação e uso do AntennaLab
 
-## Instalar o APK (Xiaomi POCO F2 Pro ou outro Android 8+)
+> Para o passo a passo de quem vai testar com o MINI60S físico em celular ou tablet,
+> use o [`GUIA-PROPRIETARIO-MINI60S.md`](GUIA-PROPRIETARIO-MINI60S.md).
+> Este documento é a referência técnica de instalação e uso.
+
+## Instalar o APK (Android 8+, celular ou tablet)
 
 1. Copie o APK para o aparelho (cabo, nuvem ou download da GitHub Release).
    - Release assinado: `antennalab-<versão>.apk` (pacote `br.org.antennalab`).

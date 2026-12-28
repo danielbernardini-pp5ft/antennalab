@@ -42,6 +42,29 @@ test("validateReport rejeita esquema, categoria e campos inválidos", () => {
   assert.equal(validateReport(samplePayload({ report_id: "../etc" })).ok, false);
   assert.equal(validateReport(samplePayload({ fingerprint: "xyz" })).ok, false);
   assert.equal(validateReport(samplePayload({ description: "   " })).ok, false);
+  assert.equal(validateReport(samplePayload({ category: "historico_error" })).ok, false);
+});
+
+test("validateReport aceita todas as categorias emitidas pelo app", () => {
+  const categories = [
+    "crash", "usb_connect", "usb_permission", "usb_open", "device_not_recognized",
+    "serial_error", "protocol_timeout", "protocol_response", "scan_error",
+    "calculation_error", "update_error", "export_error", "diagnostics_upload",
+    "history_error", "manual_report",
+  ];
+  for (const category of categories) {
+    assert.equal(validateReport(samplePayload({ category })).ok, true, category);
+  }
+});
+
+test("validateReport preserva dados do aparelho Android e USB Host", () => {
+  const result = validateReport(samplePayload());
+  assert.equal(result.ok, true);
+  assert.equal(result.report.device.manufacturer, "Xiaomi");
+  assert.equal(result.report.device.androidRelease, "12");
+  assert.equal(result.report.device.sdkInt, 31);
+  assert.equal(result.report.device.abis, "arm64-v8a, armeabi-v7a");
+  assert.equal(result.report.device.usbHost, "sim");
 });
 
 test("validateReport limita tamanhos e quantidades", () => {
@@ -64,6 +87,10 @@ test("buildIssue inclui marcador de fingerprint, dados e limites", () => {
   assert.ok(issue.body.includes("SIMULAÇÃO"));
   assert.ok(issue.body.includes("Eventos recentes"));
   assert.ok(issue.body.includes("Últimas trocas de protocolo"));
+  assert.ok(issue.body.includes("Xiaomi Xiaomi lmi"));
+  assert.ok(issue.body.includes("12 (API 31)"));
+  assert.ok(issue.body.includes("arm64-v8a, armeabi-v7a"));
+  assert.ok(issue.body.includes("Suporte a USB Host (OTG) | sim"));
   assert.ok(issue.body.includes("não comprovam o funcionamento com o MINI60S físico"));
   assert.equal(issue.fingerprint, report.fingerprint);
 });

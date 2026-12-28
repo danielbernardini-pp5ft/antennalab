@@ -79,6 +79,7 @@ async function handleReport(request, env) {
     const existing = await findOpenIssueByFingerprint(env, token, marker);
     if (existing) {
       await addIssueComment(env, token, existing.number, buildDuplicateComment(report));
+      console.log(JSON.stringify({ event: "duplicate", report_id: report.reportId, category: report.category, issue: existing.number }));
       return json({
         status: "duplicate",
         issue_number: existing.number,
@@ -89,12 +90,14 @@ async function handleReport(request, env) {
     const labels = (env.ISSUE_LABELS || "diagnostics").split(",").map((s) => s.trim()).filter(Boolean);
     issue.labels = labels;
     const created = await createIssue(env, token, issue);
+    console.log(JSON.stringify({ event: "issue_created", report_id: report.reportId, category: report.category, issue: created.number }));
     return json({
       status: "received",
       issue_number: created.number,
       issue_url: created.url || "",
     });
   } catch (error) {
+    console.log(JSON.stringify({ event: "github_error", report_id: report.reportId, category: report.category, message: String(error && error.message ? error.message : error) }));
     return json(
       { error: "github_error", message: "Não foi possível registrar o relatório no GitHub. O app tentará de novo." },
       502,
@@ -107,7 +110,11 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
       if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
-      return json({ status: "ok", service: "antennalab-diagnostics" });
+      return json({
+        status: "ok",
+        service: "antennalab-diagnostics",
+        configured: missingConfig(env || {}).length === 0,
+      });
     }
     if (url.pathname === "/v1/reports") {
       if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });

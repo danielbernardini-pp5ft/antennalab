@@ -7,10 +7,28 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
 
 ## Estado
 
-- **Fase 1** concluída: auditoria, pesquisa do MINI60S, protocolo e arquitetura — [`docs/RELATORIO-FASE-1.md`](docs/RELATORIO-FASE-1.md).
-- **Fase 2** implementada: aplicativo multi-módulo, interface acessível, simulador, diagnóstico remoto
-  (Cloudflare Worker + GitHub App → GitHub Issues), atualizador com SHA-256, assinatura própria
-  e GitHub Actions — [`docs/RELATORIO-FASE-2.md`](docs/RELATORIO-FASE-2.md).
+- **Versão atual:** `0.2.0` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
+- **Fase 1** concluída: [`docs/RELATORIO-FASE-1.md`](docs/RELATORIO-FASE-1.md)
+- **Fase 2** concluída: [`docs/RELATORIO-FASE-2.md`](docs/RELATORIO-FASE-2.md)
+- **Missão 0.2** (diagnóstico remoto completo, compatibilidade e guia do proprietário):
+  [`docs/RELATORIO-MISSAO-0.2.md`](docs/RELATORIO-MISSAO-0.2.md)
+
+O MINI60S físico não está disponível no desenvolvimento. Driver, protocolo e
+simulador são testados de forma automatizada; **isso não comprova o
+funcionamento com o equipamento físico**. Os testes reais são feitos pelo
+proprietário do analisador, em celulares e tablets Android próprios.
+
+## Guias principais
+
+- [`docs/GUIA-PROPRIETARIO-MINI60S.md`](docs/GUIA-PROPRIETARIO-MINI60S.md) — passo a passo para instalar, conectar, diagnosticar, varrer e enviar relatórios.
+- [`docs/INSTALACAO.md`](docs/INSTALACAO.md) — instalação, TalkBack, simulador e uso com o MINI60S.
+- [`docs/COMPATIBILIDADE.md`](docs/COMPATIBILIDADE.md) — matriz do que foi testado e do que está pendente.
+- [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — arquitetura e fluxos.
+- [`docs/DIAGNOSTICO.md`](docs/DIAGNOSTICO.md) — diagnóstico remoto, campos, privacidade e fluxo até o GitHub Issues.
+- [`docs/DEPLOY-WORKER.md`](docs/DEPLOY-WORKER.md) — implantação do Cloudflare Worker.
+- [`docs/GITHUB-APP.md`](docs/GITHUB-APP.md) — criação e configuração do GitHub App.
+- [`docs/ATUALIZACOES.md`](docs/ATUALIZACOES.md) — atualizador, chave de assinatura, backup e publicação de releases.
+- [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md) — dados guardados, permissões e filtro de privacidade.
 
 ## Módulos
 
@@ -21,19 +39,11 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
 | `:device:api` | interfaces de transporte e analisador |
 | `:device:sark100` | driver do SARK100/MINI60S |
 | `:device:simulator` | transporte simulado com modelo de antena e injeção de falhas |
-| `:feature:diagnostics` | relatório, filtro de privacidade, fingerprint, novas tentativas |
+| `:feature:diagnostics` | relatório, filtro de privacidade, fingerprint, novas tentativas, prévia |
 | `:feature:updater` | manifesto, validação, SHA-256 |
 | `:app` | telas, USB serial, JobScheduler, histórico, exportação, diagnóstico e atualização |
 | `infra/diagnostics-relay` | Cloudflare Worker + testes Node que transformam relatórios em issues |
 | `tools/release` | geração do manifesto `update.json` |
-
-## Documentação
-
-- [`docs/INSTALACAO.md`](docs/INSTALACAO.md) — instalar o APK, TalkBack, simulador e uso com o MINI60S.
-- [`docs/ATUALIZACOES.md`](docs/ATUALIZACOES.md) — atualizador, chave de assinatura, backup e publicação de releases.
-- [`docs/DIAGNOSTICO.md`](docs/DIAGNOSTICO.md) — diagnóstico remoto, privacidade e fluxo até o GitHub Issues.
-- [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md) — dados guardados, permissões e filtro de privacidade.
-- [`infra/diagnostics-relay/README.md`](infra/diagnostics-relay/README.md) — configuração do Worker e do GitHub App.
 
 ## Compilar e testar localmente
 
@@ -50,16 +60,22 @@ Requisitos: JDK 17, Android SDK (platform 34, build-tools 34.0.0), Node.js 24 pa
 cd infra/diagnostics-relay && node --test
 ```
 
-## Limites desta fase
+## Configuração sem alterar o código
 
-- O MINI60S físico não está disponível: driver e simulador foram testados de forma
-  automatizada, mas **isso não comprova o funcionamento com o equipamento físico**.
+- `-PantennalabDiagnosticsUrl=...` ou `ANTENNALAB_DIAGNOSTICS_URL` → endereço do Worker (`https://.../v1/reports`).
+- `-PantennalabUpdateUrl=...` ou `ANTENNALAB_UPDATE_URL` → manifesto de atualização.
+- No GitHub Actions, a release usa a variável de repositório `DIAGNOSTICS_URL`.
+
+## Limites conhecidos
+
+- O MINI60S físico não foi testado; driver e simulador não comprovam o hardware.
 - O protocolo não fornece sinal de reatância, S11 complexo, S21, calibração pelo app, bateria ou SD.
-- O deploy real do Worker e a criação do GitHub App dependem das contas do mantenedor
-  (passo a passo em `infra/diagnostics-relay/README.md`).
-- A revisão manual com TalkBack ligado no aparelho ainda é recomendada.
+- O deploy real do Worker e do GitHub App depende das contas do mantenedor
+  (`docs/DEPLOY-WORKER.md` e `docs/GITHUB-APP.md`).
+- A revisão manual com TalkBack em aparelho real ainda é recomendada.
 
-## Versão e releases
+## Releases
 
 Releases assinadas: aba **Releases** do repositório. O aplicativo se atualiza pelo
-manifesto `update.json` publicado em cada release, conferindo tamanho e SHA-256.
+manifesto `update.json` publicado em cada release, conferindo tamanho, SHA-256 e
+assinatura antes de abrir o instalador oficial do Android.

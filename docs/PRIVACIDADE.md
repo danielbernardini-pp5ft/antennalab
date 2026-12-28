@@ -29,9 +29,13 @@
 
 ## O que o relatório do diagnóstico contém
 
-Versão e data de compilação do app, modelo do aparelho, versão do Android, dados do
-USB (VID, PID, chip), comando e resposta recentes do protocolo PC Link, eventos
-recentes, descrição do erro, pilha de erro e um identificador aleatório da instalação.
+Versão e data de compilação do app, fabricante e modelo do aparelho, versão e API do
+Android, arquiteturas (ABIs), suporte a USB Host, dados do USB (VID, PID, fabricante e
+produto USB, interfaces, endpoints, permissão, driver serial, parâmetros seriais e
+timeouts), comando e resposta recentes do protocolo PC Link, eventos recentes,
+descrição do erro, pilha de erro e um identificador aleatório da instalação.
+O número de série do aparelho não é coletado. O usuário pode ver o relatório completo
+antes de enviar e apagar relatórios locais quando quiser.
 
 ## Permissões usadas
 

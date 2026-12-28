@@ -12,9 +12,22 @@ permissions:
 
 jobs:
   instrumented:
-    name: Simulador e acessibilidade no emulador (API 31)
+    name: Emulador ${{ matrix.label }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api-level: 31
+            profile: pixel_5
+            label: API 31 celular
+          - api-level: 34
+            profile: pixel_5
+            label: API 34 celular
+          - api-level: 34
+            profile: pixel_c
+            label: API 34 tablet
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,10 +50,10 @@ jobs:
       - name: Executar testes instrumentados
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 31
+          api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
-          profile: pixel_5
+          profile: ${{ matrix.profile }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
@@ -49,7 +62,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: instrumented-test-reports
+          name: instrumented-test-reports-${{ matrix.api-level }}-${{ matrix.profile }}
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/

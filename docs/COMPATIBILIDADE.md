@@ -1,0 +1,67 @@
+# Matriz de compatibilidade Android
+
+Este documento separa o que foi **testado de fato** do que **ainda depende de
+teste real**. Testes em emulador e simulador não comprovam o funcionamento em
+celulares/tablets físicos nem com o MINI60S físico.
+
+## Configuração do aplicativo
+
+| Item | Valor |
+| --- | --- |
+| minSdk | 26 (Android 8.0) |
+| targetSdk / compileSdk | 34 (Android 14) |
+| Tipos suportados | celular e tablet, retrato e paisagem |
+| USB | USB Host (OTG) opcional (`uses-feature required="false"`) |
+| Chips seriais | FTDI, CH340, CP210x, PL2303, CDC-ACM (`usb-serial-for-android` 3.8.1) |
+| Layout | largura máxima de 720 dp centralizada; rolagem vertical; rotação mantém a atividade (configChanges) |
+| Acessibilidade | rótulos em controles, alvos ≥ 48 dp, cabeçalhos, região "live" para estado, textos para TalkBack |
+
+## O que foi testado
+
+| Versão Android | Dispositivo/emulador | Perfil | Testes | Resultado |
+| --- | --- | --- | --- | --- |
+| API 31 (Android 12) | Emulador (CI, KVM) | Pixel 5 (celular) | unitários, instrumentados, acessibilidade | Ver `docs/RELATORIO-MISSAO-0.2.md` (execução da CI) |
+| API 34 (Android 14) | Emulador (CI, KVM) | Pixel 5 (celular) | instrumentados, acessibilidade, rotação, diagnóstico | Ver `docs/RELATORIO-MISSAO-0.2.md` |
+| API 34 (Android 14) | Emulador (CI, KVM) | Pixel C (tablet) | instrumentados, acessibilidade | Ver `docs/RELATORIO-MISSAO-0.2.md` |
+
+Testes instrumentados cobrem: fluxo completo do simulador pela interface,
+rótulos/altura dos controles nas 10 telas, rotação com campo preenchido,
+identificação do aparelho Android/ABI/USB Host no relatório, prévia e exclusão de
+relatórios, verificação de assinatura do próprio APK, fila local persistente.
+
+## O que NÃO foi testado (pendente de dispositivo real)
+
+| Cenário | Status |
+| --- | --- |
+| Instalação e uso em celulares/tablets de fabricantes variados (Xiaomi, Samsung, Motorola, etc.) | Pendente — testes do proprietário do MINI60S |
+| Implementações USB Host/OTG de cada fabricante | Pendente — testes reais |
+| Adaptadores OTG, hubs e cabos diferentes | Pendente — testes reais |
+| Reconexão após desconexão física | Lógica implementada e testada em simulação; falta teste físico |
+| Permissão USB negada no diálogo do Android | Caminho de erro implementado; falta teste físico |
+| Dispositivo USB desconhecido (VID/PID fora da lista) | Relatado no diagnóstico com VID/PID/interfaces; falta teste físico |
+| Falha de inicialização serial (driver/porta) | Classificada como `serial_error`; falta teste físico |
+| Varredura real no MINI60S (tempo, PC Link, respostas) | Pendente — hardware indisponível |
+| TalkBack ligado por uma pessoa em aparelho real | Pendente — revisão manual |
+| Instalação do APK release sobre versão anterior e preservação de dados | Mecanismo oficial do Android com verificação de assinatura; falta teste real de atualização |
+| Fontes e tamanhos de tela extremos (fonte grande, tablet pequeno) | Layout usa dp/sp e rolagem; falta revisão visual real |
+
+## Como o app lida com diferenças de aparelho
+
+- Registra fabricante, modelo, versão do Android, API, arquiteturas (ABIs),
+  suporte a USB Host e dados USB (VID, PID, fabricante/produto USB, interfaces,
+  endpoints, permissão, driver e parâmetros seriais) no relatório.
+- Se o aparelho não informar USB Host, mostra aviso claro na tela Conexão em vez
+  de falhar em silêncio.
+- Se o dispositivo USB não tem driver serial compatível, explica o motivo e
+  guarda VID/PID/interfaces no diagnóstico.
+- Ao reconectar o mesmo dispositivo previamente autorizado, tenta reconectar
+  automaticamente; caso contrário, atualiza a lista e pede para tocar em Conectar.
+- Rotação de tela não recria a atividade: campos e varredura em andamento são
+  mantidos.
+- Em tablets, o conteúdo fica centralizado com largura máxima de 720 dp.
+
+## Como contribuir com a matriz
+
+Depois de testar em um aparelho real, envie o relatório de diagnóstico com o
+resultado (funcionou ou falhou). O relatório inclui os dados do aparelho e do
+adaptador USB, que serão usados para atualizar esta matriz.

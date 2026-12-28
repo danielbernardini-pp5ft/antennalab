@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Bundle
@@ -13,6 +14,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import br.org.antennalab.diagnostics.DiagnosticsCategory
+import br.org.antennalab.transport.UsbDiagnostics
 import br.org.antennalab.transport.UsbSerialTransport
 
 class ConnectionActivity : AppCompatActivity() {
@@ -20,6 +22,7 @@ class ConnectionActivity : AppCompatActivity() {
     private lateinit var screen: ScreenBuilder
     private lateinit var usbListContainer: LinearLayout
     private lateinit var infoView: TextView
+    private lateinit var usbSupportView: TextView
     private var receiversRegistered = false
     private var pendingDevice: UsbDevice? = null
     private var busy = false
@@ -37,6 +40,13 @@ class ConnectionActivity : AppCompatActivity() {
                     } else {
                         busy = false
                         val app = antennaApp()
+                        val manager = getSystemService(Context.USB_SERVICE) as UsbManager
+                        pendingDevice?.let { dev ->
+                            app.diagnostics.usbSnapshot = UsbDiagnostics.describe(
+                                dev,
+                                UsbDiagnostics.permissionText(manager, dev),
+                            )
+                        }
                         app.diagnostics.report(
                             DiagnosticsCategory.USB_PERMISSION,
                             "transport.usb",
@@ -44,7 +54,13 @@ class ConnectionActivity : AppCompatActivity() {
                         )
                         screen.setStatus("Permissão de acesso ao USB negada. Sem ela não é possível abrir a porta serial.")
                         refreshUi()
+                        listUsbDevices()
                     }
+                }
+                UsbManager.ACTION_USB_DEVICE_ATTACHED -> {
+                    val device = @Suppress("DEPRECATION")
+                    intent.getParcelableExtra<UsbDevice>(UsbManager.EXTRA_DEVICE)
+                    handleDeviceAttached(device)
                 }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
                     val device = @Suppress("DEPRECATION")
@@ -56,11 +72,14 @@ class ConnectionActivity : AppCompatActivity() {
                             DiagnosticsCategory.USB_CONNECT,
                             "transport.usb",
                             "Equipamento USB desconectado inesperadamente.",
-                            mapOf("dispositivo" to (device?.deviceName ?: "desconhecido")),
+                            mapOf("descricao" to (device?.let { UsbSerialTransport.describe(it) } ?: "desconhecido")),
                         )
                         screen.setStatus("Equipamento USB desconectado. Reconecte o cabo e toque em Conectar novamente.")
                         refreshUi()
+                    } else {
+                        screen.setStatus("Dispositivo USB removido.")
                     }
+                    listUsbDevices()
                 }
             }
         }
@@ -74,6 +93,7 @@ class ConnectionActivity : AppCompatActivity() {
                 "e depois DOWN. O LCD deve mostrar Waiting Link. Depois use um adaptador OTG e conecte o " +
                 "cabo USB do MINI60S ao celular. O aplicativo não consegue entrar no PC Link sozinho.",
         )
+        usbSupportView = screen.addText("", focusable = true)
         screen.addButton("Conectar simulador (sem hardware)") { connectSimulator() }
         screen.addButton("Desconectar") { disconnect() }
         screen.addButton("Atualizar lista de dispositivos USB") { listUsbDevices() }
@@ -99,6 +119,47 @@ class ConnectionActivity : AppCompatActivity() {
             }
             ContextCompat.registerReceiver(this, usbReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
             receiversRegistered = true
+        }
+        updateUsbSupport()
+        refreshUi()
+        listUsbDevices()
+    }
+
+    private fun updateUsbSupport() {
+        val supported = packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)
+        usbSupportView.text = if (supported) {
+            "USB Host (OTG): suportado pelo aparelho."
+        } else {
+            "USB Host (OTG): não informado por este aparelho. Se o MINI60S não aparecer na lista, " +
+                "use um celular ou tablet com OTG ou um adaptador compatível."
+        }
+    }
+
+    private fun handleDeviceAttached(device: UsbDevice?) {
+        val app = antennaApp()
+        val manager = getSystemService(Context.USB_SERVICE) as UsbManager
+        if (device != null) {
+            val description = UsbSerialTransport.describe(device)
+            app.diagnostics.usbSnapshot = UsbDiagnostics.describe(
+                device,
+                UsbDiagnostics.permissionText(manager, device),
+            )
+            app.diagnostics.event(
+                DiagnosticsCategory.USB_CONNECT,
+                "transport.usb",
+                "Dispositivo USB conectado.",
+                mapOf("descricao" to description),
+            )
+            val canReconnectAutomatically = !app.controller.isConnected &&
+                app.settings.preferredUsbKey == description && manager.hasPermission(device)
+            if (canReconnectAutomatically && !busy) {
+                screen.setStatus("Dispositivo USB reconhecido novamente. Reconectando…")
+                connectUsbDevice(device)
+                return
+            }
+            screen.setStatus("Dispositivo USB conectado. Toque em Conectar no dispositivo desejado.")
+        } else {
+            screen.setStatus("Dispositivo USB conectado.")
         }
         refreshUi()
         listUsbDevices()
@@ -167,7 +228,13 @@ class ConnectionActivity : AppCompatActivity() {
         container.removeAllViews()
         val devices = manager.deviceList.values.toList()
         if (devices.isEmpty()) {
-            screen.setStatus("Nenhum dispositivo USB conectado neste momento.")
+            screen.setStatus(
+                if (!packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)) {
+                    "Este aparelho não informa suporte a USB Host (OTG) e nenhum dispositivo USB foi encontrado."
+                } else {
+                    "Nenhum dispositivo USB conectado neste momento."
+                },
+            )
             return
         }
         screen.setStatus("${devices.size} dispositivo(s) USB encontrado(s).")
@@ -199,6 +266,13 @@ class ConnectionActivity : AppCompatActivity() {
         }
         busy = true
         pendingDevice = device
+        antennaApp().diagnostics.usbSnapshot = UsbDiagnostics.describe(device, false)
+        antennaApp().diagnostics.event(
+            DiagnosticsCategory.USB_PERMISSION,
+            "transport.usb",
+            "Solicitando permissão de acesso ao USB.",
+            mapOf("descricao" to UsbSerialTransport.describe(device)),
+        )
         screen.setStatus("Solicitando permissão de acesso ao USB. Confirme na janela do Android.")
         val intent = Intent(ACTION_USB_PERMISSION).setPackage(packageName)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE

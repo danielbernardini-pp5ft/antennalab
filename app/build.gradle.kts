@@ -8,14 +8,15 @@ plugins {
 
 val defaultUpdateManifestUrl =
     "https://github.com/danielbernardini-pp5ft/antennalab/releases/latest/download/update.json"
-val updateManifestUrl = (project.findProperty("antennalabUpdateUrl") as String?)?.trim()?.takeIf { it.isNotEmpty() }
-    ?: defaultUpdateManifestUrl
-val diagnosticsEndpoint = (project.findProperty("antennalabDiagnosticsUrl") as String?)?.trim()
-    ?.takeIf { it.isNotEmpty() }
-    ?: ""
-val appVersionCode = (project.findProperty("antennalabVersionCode") as String?)?.toIntOrNull() ?: 1
+// Configuração por ambiente, sem alterar o código: propriedade Gradle (-P) ou variável de ambiente.
+fun configValue(property: String, envName: String): String? =
+    (project.findProperty(property) as String?)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv(envName)?.trim()?.takeIf { it.isNotEmpty() }
+val updateManifestUrl = configValue("antennalabUpdateUrl", "ANTENNALAB_UPDATE_URL") ?: defaultUpdateManifestUrl
+val diagnosticsEndpoint = configValue("antennalabDiagnosticsUrl", "ANTENNALAB_DIAGNOSTICS_URL") ?: ""
+val appVersionCode = (project.findProperty("antennalabVersionCode") as String?)?.toIntOrNull() ?: 2
 val appVersionName = (project.findProperty("antennalabVersionName") as String?)?.trim()?.takeIf { it.isNotEmpty() }
-    ?: "0.1.0"
+    ?: "0.2.0"
 val buildDate = (project.findProperty("antennalabBuildDate") as String?)?.trim()?.takeIf { it.isNotEmpty() }
     ?: Instant.now().toString()
 

@@ -283,6 +283,75 @@ class DriverAndSimulatorTest {
         assertFalse(recording.writes.any { it == "freq" || it == "on" || it == "off" })
     }
 
+    @Test
+    fun serialOpenFailurePropagatesWithoutCrash() {
+        val failing = object : Transport {
+            override val isOpen: Boolean = false
+            override fun open(baudRate: Int) {
+                throw TransportException("Falha ao abrir a porta serial USB: permissão negada (simulado).")
+            }
+            override fun close() {}
+            override fun write(data: ByteArray) {}
+            override fun readLine(timeoutMs: Long): String? = null
+            override fun readAvailable(timeoutMs: Long): String = ""
+            override fun drain() {}
+        }
+        val analyzer = br.org.antennalab.device.sark100.Sark100Analyzer(
+            transport = failing,
+            identifyTimeoutMs = 0,
+            commandTimeoutMs = 50,
+        )
+        try {
+            analyzer.identify()
+            fail("Deveria propagar a falha de abertura serial.")
+        } catch (exc: TransportException) {
+            assertTrue(exc.message!!.contains("porta serial"))
+        }
+    }
+
+    @Test
+    fun identifyTimesOutWhenDeviceStaysSilent() {
+        val silent = object : Transport {
+            override var isOpen: Boolean = false
+                private set
+            override fun open(baudRate: Int) {
+                isOpen = true
+            }
+            override fun close() {
+                isOpen = false
+            }
+            override fun write(data: ByteArray) {}
+            override fun readLine(timeoutMs: Long): String? = null
+            override fun readAvailable(timeoutMs: Long): String = "SARK SWR Analyzer V05\r\n"
+            override fun drain() {}
+        }
+        val analyzer = br.org.antennalab.device.sark100.Sark100Analyzer(
+            transport = silent,
+            identifyTimeoutMs = 0,
+            commandTimeoutMs = 60,
+        )
+        try {
+            analyzer.identify()
+            fail("Deveria falhar sem resposta ao teste imp.")
+        } catch (exc: DeviceNotIdentifiedException) {
+            assertTrue(exc.message!!.contains("não respondeu"))
+        }
+    }
+
+    @Test
+    fun reconnectAfterCloseWorksAgain() {
+        val analyzer = createSimulatedAnalyzer()
+        val info1 = analyzer.identify()
+        assertTrue(info1.identified)
+        analyzer.close()
+        val info2 = analyzer.identify()
+        assertTrue(info2.identified)
+        val result = analyzer.scan(SweepRequest(7_000_000, 7_050_000, 25_000))
+        assertTrue(result.completed)
+        assertEquals(2, result.points.size)
+        analyzer.close()
+    }
+
     private class RecordingTransport(private val inner: SimulatedSark100Transport) : Transport {
         val writes = ArrayList<String>()
         override val isOpen: Boolean get() = inner.isOpen

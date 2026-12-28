@@ -2,8 +2,14 @@ package br.org.antennalab.updater
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
+import android.content.pm.SigningInfo
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import br.org.antennalab.BuildConfig
 import br.org.antennalab.data.SettingsStore
@@ -164,6 +170,65 @@ class UpdateManager(
                 exc,
             )
         }
+    }
+
+    /**
+     * Confere se o APK baixado tem o mesmo pacote e foi assinado com a mesma chave
+     * da versão instalada. Sem isso o Android recusaria a atualização e os dados seriam
+     * ameaçados por uma origem diferente. Retorna a mensagem de erro, ou null se compatível.
+     */
+    fun verifyApkSignature(file: File): String? {
+        return try {
+            val pm = context.packageManager
+            val flags = if (Build.VERSION.SDK_INT >= 28) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                @Suppress("DEPRECATION")
+                PackageManager.GET_SIGNATURES
+            }
+            val archive = pm.getPackageArchiveInfo(file.absolutePath, flags)
+                ?: return "O APK baixado não pôde ser lido."
+            if (archive.packageName != context.packageName) {
+                return "O APK baixado pertence a outro aplicativo (${archive.packageName})."
+            }
+            val current: PackageInfo = pm.getPackageInfo(context.packageName, flags)
+            val archiveCerts = signerDigests(archive)
+            val currentCerts = signerDigests(current)
+            if (archiveCerts.isEmpty() || currentCerts.isEmpty()) {
+                return "Não foi possível conferir a assinatura do APK baixado."
+            }
+            if (archiveCerts.none { it in currentCerts }) {
+                return "O APK baixado foi assinado com uma chave diferente da versão instalada. Instale apenas o APK oficial do repositório."
+            }
+            null
+        } catch (exc: Exception) {
+            "Falha ao verificar a assinatura do APK baixado: ${exc.message ?: exc.javaClass.simpleName}"
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun signerDigests(info: PackageInfo): Set<String> {
+        val out = HashSet<String>()
+        try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                collectSigners(info.signingInfo, out)
+            } else {
+                info.signatures?.forEach { out.add(Sha256.hex(it.toByteArray())) }
+            }
+        } catch (_: Exception) {
+        }
+        return out
+    }
+
+    @RequiresApi(28)
+    private fun collectSigners(signingInfo: SigningInfo?, out: MutableSet<String>) {
+        if (signingInfo == null) return
+        val signers: Array<Signature>? = try {
+            if (signingInfo.hasMultipleSigners()) signingInfo.apkContentsSigners else signingInfo.signingCertificateHistory
+        } catch (_: Exception) {
+            null
+        }
+        signers?.forEach { out.add(Sha256.hex(it.toByteArray())) }
     }
 
     fun install(file: File): String? {

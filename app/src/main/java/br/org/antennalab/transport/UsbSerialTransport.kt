@@ -218,5 +218,15 @@ class UsbSerialTransport(
                 .removeSuffix("SerialDriver")
                 .removeSuffix("Driver")
         }
+
+        /** Nome da classe do driver serial detectado, ou null se nenhum for compatível. */
+        fun driverName(device: UsbDevice): String? {
+            val driver = try {
+                UsbSerialProber.getDefaultProber().probeDevice(device)
+            } catch (_: Exception) {
+                null
+            } ?: return null
+            return driver.javaClass.simpleName
+        }
     }
 }

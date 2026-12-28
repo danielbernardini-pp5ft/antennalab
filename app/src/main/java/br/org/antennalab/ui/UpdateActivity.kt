@@ -5,6 +5,7 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import br.org.antennalab.BuildConfig
+import br.org.antennalab.diagnostics.DiagnosticsCategory
 import br.org.antennalab.updater.UpdateCheckResult
 import br.org.antennalab.updater.UpdateManifest
 import br.org.antennalab.updater.UpdateManager
@@ -25,8 +26,9 @@ class UpdateActivity : AppCompatActivity() {
         screen = ScreenBuilder(this, "Atualização do aplicativo")
         screen.addText(
             "O aplicativo consulta o manifesto de atualização publicado nas GitHub Releases, " +
-                "baixa o APK por HTTPS, confere tamanho e SHA-256 e abre o instalador do Android. " +
-                "A instalação sempre depende da sua confirmação no sistema.",
+                "baixa o APK por HTTPS, confere tamanho, SHA-256 e a assinatura da versão instalada, " +
+                "e abre o instalador do Android. A instalação sempre depende da sua confirmação no sistema " +
+                "e mantém o histórico, as configurações e os diagnósticos guardados no aparelho.",
         )
         versionView = screen.addText("", focusable = true)
         availableView = screen.addText("", focusable = true)
@@ -112,8 +114,18 @@ class UpdateActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 when (outcome) {
                     is UpdateManager.DownloadOutcome.Ready -> {
-                        val error = app.updater.install(outcome.file)
-                        progressView.text = error ?: "Arquivo verificado. O instalador do Android foi aberto; confirme a instalação."
+                        val signatureError = app.updater.verifyApkSignature(outcome.file)
+                        if (signatureError != null) {
+                            app.diagnostics.report(
+                                DiagnosticsCategory.UPDATE_ERROR,
+                                "feature.updater",
+                                "Atualização bloqueada: $signatureError",
+                            )
+                            progressView.text = "Falha: $signatureError"
+                        } else {
+                            val error = app.updater.install(outcome.file)
+                            progressView.text = error ?: "Arquivo verificado. O instalador do Android foi aberto; confirme a instalação."
+                        }
                     }
                     is UpdateManager.DownloadOutcome.Failed -> {
                         progressView.text = "Falha: ${outcome.message}. O erro foi registrado no Diagnóstico."

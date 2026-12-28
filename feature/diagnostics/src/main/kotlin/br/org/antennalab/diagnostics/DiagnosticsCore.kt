@@ -23,6 +23,37 @@ object DiagnosticsCategory {
     const val EXPORT_ERROR = "export_error"
     const val DIAGNOSTICS_UPLOAD = "diagnostics_upload"
     const val HISTORICO_ERROR = "history_error"
+
+    /** Classifica uma falha de conexão pela mensagem, sem depender do tipo de exceção. */
+    fun classifyConnectError(message: String): String {
+        val text = message.lowercase()
+        return when {
+            text.contains("permiss") && text.contains("negad") -> USB_PERMISSION
+            text.contains("tempo esgotado") || text.contains("timeout") -> PROTOCOL_TIMEOUT
+            text.contains("resposta inesperada") || text.contains("formato") ||
+                text.contains("interpret") -> PROTOCOL_RESPONSE
+            text.contains("porta serial") || text.contains("driver serial") ||
+                text.contains("serial") -> SERIAL_ERROR
+            text.contains("não reconhecido") || text.contains("não respondeu") ||
+                text.contains("não identific") || text.contains("não tem driver") -> DEVICE_NOT_RECOGNIZED
+            else -> USB_CONNECT
+        }
+    }
+
+    /** Classifica uma falha de varredura ou medição pontual pela mensagem. */
+    fun classifyScanError(message: String, simulated: Boolean = false): String {
+        val text = message.lowercase()
+        return when {
+            text.contains("tempo esgotado") || text.contains("timeout") -> PROTOCOL_TIMEOUT
+            text.contains("resposta inesperada") || text.contains("formato") ||
+                text.contains("interpret") || text.contains("linha") -> PROTOCOL_RESPONSE
+            text.contains("porta serial") || text.contains("desconectad") ||
+                text.contains("cabo") || text.contains("escrita") || text.contains("leitura") -> SERIAL_ERROR
+            text.contains("não reconhecido") || text.contains("não respondeu") -> DEVICE_NOT_RECOGNIZED
+            simulated -> DEVICE_NOT_RECOGNIZED
+            else -> SCAN_ERROR
+        }
+    }
 }
 
 /** Um evento registrado antes ou durante um erro. */
@@ -59,6 +90,11 @@ data class DiagnosticReport(
     val steps: List<DiagnosticEvent>,
     val stackTrace: String,
     val fingerprint: String,
+    val deviceManufacturer: String = "",
+    val androidRelease: String = "",
+    val sdkInt: Int = 0,
+    val abis: String = "",
+    val usbHostSupported: String = "",
 )
 
 enum class ReportStatus { PENDING, SENT, FAILED }
@@ -167,5 +203,57 @@ object ReportFormat {
         ReportStatus.PENDING -> "Aguardando envio (tentativas: ${state.attempts})"
         ReportStatus.SENT -> "Enviado" + (state.issueNumber?.let { " — problema número $it no GitHub" } ?: "")
         ReportStatus.FAILED -> "Falha no envio: ${state.lastError.ifBlank { "erro desconhecido" }}"
+    }
+
+    /** Texto completo do relatório para visualização antes do envio e para o TalkBack. */
+    fun preview(report: DiagnosticReport, state: ReportUploadState? = null): String = buildString {
+        append("Relatório ${report.id}.\n")
+        append("Data: ${isoUtc(report.createdAtMs)}.\n")
+        append("Categoria: ${report.category}. Módulo: ${report.module}.\n")
+        append("Modo: ${if (report.simulated) "SIMULAÇÃO (sem hardware)" else "equipamento físico"}.\n")
+        if (state != null) append("Situação: ${statusText(state)}.\n")
+        append("AntennaLab ${report.appVersionName} (código ${report.appVersionCode}), compilado em ${report.buildDate}.\n")
+        val device = buildString {
+            if (report.deviceManufacturer.isNotBlank()) append("${report.deviceManufacturer} ")
+            append(report.deviceModel.ifBlank { "aparelho não informado" })
+        }
+        append("Aparelho: $device. Android: ${report.androidVersion}.\n")
+        if (report.androidRelease.isNotBlank() || report.sdkInt > 0) {
+            append("Android ${report.androidRelease} (API ${report.sdkInt}). Arquiteturas: ${report.abis.ifBlank { "não informadas" }}.\n")
+        }
+        if (report.usbHostSupported.isNotBlank()) {
+            append("Suporte a USB Host (OTG): ${report.usbHostSupported}.\n")
+        }
+        if (report.usb.isNotEmpty()) {
+            append("USB: ")
+            append(report.usb.entries.joinToString("; ") { "${it.key}=${it.value}" })
+            append(".\n")
+        }
+        append("Descrição: ${report.description}\n")
+        if (report.fingerprint.isNotBlank()) append("Fingerprint: ${report.fingerprint}.\n")
+        if (report.steps.isNotEmpty()) {
+            append("\nEventos recentes (${report.steps.size}):\n")
+            report.steps.takeLast(25).forEach { step ->
+                append("- ${isoUtc(step.timestampMs)} [${step.type}] ${step.module}: ${step.message}")
+                if (step.detail.isNotEmpty()) {
+                    append(" (")
+                    append(step.detail.entries.joinToString(", ") { "${it.key}=${it.value}" })
+                    append(")")
+                }
+                append("\n")
+            }
+        }
+        if (report.protocol.isNotEmpty()) {
+            append("\nÚltimas trocas de protocolo (${report.protocol.size}):\n")
+            report.protocol.takeLast(10).forEach { exchange ->
+                append("> ${exchange.command}\n")
+                append("< ${exchange.response.replace("\r", "\\r").replace("\n", "\\n")} (${exchange.durationMs} ms")
+                if (exchange.note.isNotBlank()) append(", ${exchange.note}")
+                append(")\n")
+            }
+        }
+        if (report.stackTrace.isNotBlank()) {
+            append("\nPilha de erro:\n${report.stackTrace.take(6_000)}\n")
+        }
     }
 }

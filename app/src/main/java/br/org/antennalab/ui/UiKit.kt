@@ -35,6 +35,7 @@ class ScreenBuilder(
 ) {
     private val outer = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
         setPadding(dp(activity, 16), dp(activity, 12), dp(activity, 16), dp(activity, 24))
     }
     val content = LinearLayout(activity).apply {
@@ -65,7 +66,11 @@ class ScreenBuilder(
             isFillViewport = true
             addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        outer.addView(scroll)
+        // Em celulares usa a largura disponível; em tablets limita a largura e centraliza
+        // para manter a leitura confortável e o foco do TalkBack previsível.
+        val available = (activity.resources.displayMetrics.widthPixels - dp(activity, 32)).coerceAtLeast(dp(activity, 240))
+        val width = minOf(available, dp(activity, 720))
+        outer.addView(scroll, LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT))
         activity.setContentView(outer)
     }
 
