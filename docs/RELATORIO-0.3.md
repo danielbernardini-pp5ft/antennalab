@@ -102,9 +102,19 @@ continuam pendentes.
 
 ## 6. Release
 
-- Tag: `v0.3.0`
+- Tag: `v0.3.0` (commit `eaa3c59`)
 - URL: https://github.com/danielbernardini-pp5ft/antennalab/releases/tag/v0.3.0
 - APK: https://github.com/danielbernardini-pp5ft/antennalab/releases/download/v0.3.0/antennalab-0.3.0.apk
+  (4.763.405 bytes; SHA-256 `e7a1e09951d6d7e60a3a76b54c12196b234c47e514fdd052958cffc739e04749`)
 - Manifesto: https://github.com/danielbernardini-pp5ft/antennalab/releases/latest/download/update.json
-- SHA-256, tamanho e verificação de assinatura do APK: ver o asset `.sha256` e o
-  `update.json` da release.
+  (`versionCode` 3, `versionName` 0.3.0, mesmo SHA-256, tamanho e notas da tag)
+- Verificações no APK baixado: `apksigner` confirma signatário único
+  `CN=AntennaLab, OU=PP5FT, O=AntennaLab, C=BR`, certificado SHA-256
+  `9c1230c2b06cdf52a9e6710d49ff1311eeb370427a0dcc306713aaa3b9d116ee` (o mesmo das
+  versões 0.1.0 e 0.2.0); `sha256sum` e o asset `.sha256` batem com o `update.json`.
+- Workflow `Release assinada` da tag `v0.3.0`: sucesso em CI, Worker, 3 emuladores
+  (API 31 celular, API 34 celular, API 34 tablet) e publicação. O commit `eaa3c59`
+  também passou em CI e nos 3 emuladores no `main`.
+- Observação: a primeira tag `v0.3.0` apontou para um commit com `[skip ci]` na
+  mensagem e o GitHub não iniciou o workflow; a tag foi recriada no commit
+  `eaa3c59`, sem `[skip ci]`, e o release rodou normalmente.
