@@ -74,9 +74,9 @@ sem o aparelho. Detalhes em `docs/ASSISTENTES.md`.
 5. Para enviar, toque em **Enviar agora**. O app envia o relatório direto para
    o serviço de diagnóstico. Quando o envio termina, você vê o número da issue
    no GitHub na lista de relatórios.
-6. **Envio automático (opcional)**: marque "Enviar diagnósticos automaticamente
-   (opt-in)" somente se quiser que erros sejam enviados sem você tocar em nada.
-   Fica desligado por padrão.
+6. **Envio automático:** a partir da versão 0.3.2, o envio automático fica sempre
+   ligado. Os relatórios de erro são enviados sozinhos quando o aparelho tem
+   internet. Você pode ver e apagar os relatórios locais em Diagnóstico.
 
 ## 6. Fazer uma varredura
 

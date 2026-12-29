@@ -63,8 +63,9 @@ app Android (br.org.antennalab)
    `PENDING`, tentativas, erro e, após envio, número/URL da issue.
 3. `DiagnosticsUploader` envia por HTTPS (limite 64 KB, redução automática).
    2xx = sucesso; 408/429/5xx/rede = nova tentativa com backoff; outro 4xx = falha.
-4. `DiagnosticsUploadJobService` (JobScheduler) reenvia quando há rede, se o
-   envio automático estiver ligado (opt-in, desligado por padrão).
+4. `DiagnosticsUploadJobService` (JobScheduler, a cada 6 h) reenvia quando há
+   rede e ao criar um relatório. A partir da 0.3.2 o envio automático fica
+   sempre ligado (antes era opt-in, desligado por padrão).
 5. O Worker valida, limpa, limita taxa e cria/comenta issue. Duplicatas são
    detectadas pelo marcador `<!-- antennalab-fingerprint: ... -->`.
 

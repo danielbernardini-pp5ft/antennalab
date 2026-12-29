@@ -150,11 +150,11 @@ class DiagnosticsManager(
         }
     }
 
-    /** Cria um relatório e, se o envio automático estiver ligado, agenda o envio. */
+    /** Cria um relatório e agenda o envio automático (sempre ligado a partir da 0.3.2). */
     fun report(category: String, module: String, description: String, throwable: Throwable? = null): DiagnosticReport {
         val trace = throwable?.stackTraceToString() ?: ""
         val report = createReport(category, module, description, trace)
-        if (settings.diagnosticsAutoSend && uploader.isConfigured) {
+        if (uploader.isConfigured) {
             DiagnosticsUploadJobService.scheduleNow(appContext)
         }
         return report

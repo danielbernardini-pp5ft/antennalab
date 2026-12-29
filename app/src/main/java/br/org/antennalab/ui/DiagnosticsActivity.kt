@@ -10,7 +10,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import br.org.antennalab.BuildConfig
 import br.org.antennalab.diagnostics.DiagnosticsCategory
-import br.org.antennalab.diagnostics.DiagnosticsUploadJobService
 import br.org.antennalab.diagnostics.ReportFormat
 import br.org.antennalab.diagnostics.ReportStatus
 import br.org.antennalab.diagnostics.StoredReport
@@ -30,18 +29,11 @@ class DiagnosticsActivity : AppCompatActivity() {
         screen.addText(
             "O Diagnóstico registra informações do aplicativo, do aparelho Android, do USB e do " +
                 "protocolo para investigar problemas. Dados pessoais, senhas e tokens são filtrados " +
-                "antes de gravar ou enviar. O envio automático é opcional e fica desligado por padrão. " +
-                "Você pode ver o relatório completo antes de enviar.",
+                "antes de gravar ou enviar. O envio automático fica sempre ligado: os relatórios " +
+                "pendentes são enviados sozinhos quando o aparelho tem internet. Você pode ver o " +
+                "relatório completo de cada relatório guardado.",
         )
         infoView = screen.addText("", focusable = true)
-        screen.addCheckBox("Enviar diagnósticos automaticamente (opt-in)", antennaApp().settings.diagnosticsAutoSend) { checked ->
-            val app = antennaApp()
-            app.settings.diagnosticsAutoSend = checked
-            DiagnosticsUploadJobService.schedule(app, checked)
-            if (checked) DiagnosticsUploadJobService.scheduleNow(app)
-            app.diagnostics.event("diagnostics_auto", "feature.diagnostics", "Envio automático: ${if (checked) "ligado" else "desligado"}.")
-            screen.setStatus(if (checked) "Envio automático ligado." else "Envio automático desligado.")
-        }
         screen.addButton("Gerar relatório manual (ver antes de enviar)") { generateManualReport() }
         screen.addButton("Enviar relatórios pendentes agora") { uploadPending() }
         screen.addButton("Atualizar lista") { refresh() }
@@ -79,7 +71,7 @@ class DiagnosticsActivity : AppCompatActivity() {
             append("Identificador da instalação (aleatório): ${app.settings.installationId}.\n")
             append("Estado: ${if (app.controller.isConnected) (if (app.controller.isSimulated) "conectado ao simulador" else "conectado por USB") else "desconectado"}.\n")
             append("Serviço de diagnóstico: ${if (endpoint.isBlank()) "não configurado neste build (relatórios ficam guardados no aparelho)" else endpoint}.\n")
-            append("Envio automático: ${if (app.settings.diagnosticsAutoSend) "ligado" else "desligado"}.")
+            append("Envio automático: ligado (sempre).")
         }
         val reports = diag.listReports()
         reportsContainer.removeAllViews()

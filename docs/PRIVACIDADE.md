@@ -4,21 +4,21 @@
 
 - O aplicativo funciona sem conta e sem login.
 - As medições ficam armazenadas apenas no aparelho, em armazenamento privado do app.
-- O diagnóstico é opcional, controlado pelo usuário, e nunca envia dados pessoais.
+- O diagnóstico nunca envia dados pessoais. A partir da 0.3.2, o envio automático fica sempre ligado; o usuário pode ver e apagar relatórios locais em Diagnóstico.
 - O aplicativo não contém token do GitHub nem de qualquer serviço.
 - Toda comunicação externa usa HTTPS.
 
 ## Dados guardados no aparelho
 
 - Medições (frequência, ROE, R, |X|, |Z|, marcadores, observações): `filesDir/measurements`.
-- Configurações (envio automático, verificação de atualizações, último estado): SharedPreferences privadas.
+- Configurações (verificação de atualizações, último estado): SharedPreferences privadas.
 - Diagnóstico: eventos em `filesDir/diagnostics/events` e relatórios em `filesDir/diagnostics/reports`.
 - Backup do Android desativado (`android:allowBackup="false"`); exportação só por ação do usuário
   (CSV, TXT, JSON via seletor de arquivos do Android).
 
-## Diagnóstico remoto (opt-in)
+## Diagnóstico remoto
 
-- Desligado por padrão; o usuário liga em Diagnóstico ou Configurações.
+- A partir da 0.3.2, o envio automático fica sempre ligado: os relatórios pendentes são enviados sozinhos quando o aparelho tem internet. Antes da 0.3.2 era opt-in, desligado por padrão.
 - Também é possível gerar e enviar um relatório manual.
 - Antes de gravar ou enviar, o app remove: tokens (`ghp_...`, `github_pat_...`), cabeçalhos
   `Bearer`, campos `password/senha/token/secret/api_key`, e-mails e caminhos pessoais
@@ -35,7 +35,8 @@ produto USB, interfaces, endpoints, permissão, driver serial, parâmetros seria
 timeouts), comando e resposta recentes do protocolo PC Link, eventos recentes,
 descrição do erro, pilha de erro e um identificador aleatório da instalação.
 O número de série do aparelho não é coletado. O usuário pode ver o relatório completo
-antes de enviar e apagar relatórios locais quando quiser.
+de cada relatório guardado e apagar relatórios locais quando quiser (o relatório manual
+ainda mostra a prévia antes de enviar).
 
 ## Permissões usadas
 

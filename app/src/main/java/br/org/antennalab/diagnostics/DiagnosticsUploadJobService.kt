@@ -35,13 +35,9 @@ class DiagnosticsUploadJobService : JobService() {
         private const val JOB_NOW = 9002
         private const val PERIOD_MS = 6 * 60 * 60 * 1000L
 
-        fun schedule(context: Context, autoSend: Boolean) {
+        /** Agenda o envio periódico; o envio automático fica sempre ligado. */
+        fun schedule(context: Context) {
             val scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
-            if (!autoSend) {
-                scheduler.cancel(JOB_PERIODIC)
-                scheduler.cancel(JOB_NOW)
-                return
-            }
             val periodic = JobInfo.Builder(
                 JOB_PERIODIC,
                 ComponentName(context, DiagnosticsUploadJobService::class.java),

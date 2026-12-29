@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import br.org.antennalab.BuildConfig
-import br.org.antennalab.diagnostics.DiagnosticsUploadJobService
 import br.org.antennalab.updater.UpdateJobService
 
 class SettingsActivity : AppCompatActivity() {
@@ -25,15 +24,11 @@ class SettingsActivity : AppCompatActivity() {
             UpdateJobService.schedulePeriodic(app, checked)
             screen.setStatus(if (checked) "Verificação automática ligada." else "Verificação automática desligada.")
         }
-        screen.addCheckBox(
-            "Enviar diagnósticos automaticamente (opt-in)",
-            app.settings.diagnosticsAutoSend,
-        ) { checked ->
-            app.settings.diagnosticsAutoSend = checked
-            DiagnosticsUploadJobService.schedule(app, checked)
-            if (checked) DiagnosticsUploadJobService.scheduleNow(app)
-            screen.setStatus(if (checked) "Envio automático de diagnósticos ligado." else "Envio automático de diagnósticos desligado.")
-        }
+        screen.addText(
+            "O envio automático de diagnósticos fica sempre ligado nesta versão: os relatórios " +
+                "pendentes são enviados sozinhos quando o aparelho tem internet. Veja e gerencie os " +
+                "relatórios em Diagnóstico.",
+        )
         screen.addButton("Abrir Diagnóstico") { startActivity(Intent(this, DiagnosticsActivity::class.java)) }
         screen.addButton("Abrir Atualização") { startActivity(Intent(this, UpdateActivity::class.java)) }
         screen.addHeading("Sobre")

@@ -7,7 +7,7 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
 
 ## Estado
 
-- **Versão atual:** `0.3.1` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
+- **Versão atual:** `0.3.2` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
 - **Fase 1** concluída: [`docs/RELATORIO-FASE-1.md`](docs/RELATORIO-FASE-1.md)
 - **Fase 2** concluída: [`docs/RELATORIO-FASE-2.md`](docs/RELATORIO-FASE-2.md)
 - **Missão 0.2** (diagnóstico remoto completo, compatibilidade e guia do proprietário):
@@ -16,6 +16,8 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
   [`docs/RELATORIO-0.3.md`](docs/RELATORIO-0.3.md)
 - **Versão 0.3.1** (diagnóstico remoto ativo: Worker no Cloudflare e GitHub App implantados):
   [`docs/RELATORIO-0.3.1.md`](docs/RELATORIO-0.3.1.md)
+- **Versão 0.3.2** (envio automático de diagnósticos sempre ligado e ferramenta para baixar relatórios):
+  [`docs/RELATORIO-0.3.2.md`](docs/RELATORIO-0.3.2.md)
 
 O MINI60S físico não está disponível no desenvolvimento. Driver, protocolo e
 simulador são testados de forma automatizada; **isso não comprova o
@@ -30,6 +32,7 @@ proprietário do analisador, em celulares e tablets Android próprios.
 - [`docs/COMPATIBILIDADE.md`](docs/COMPATIBILIDADE.md) — matriz do que foi testado e do que está pendente.
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — arquitetura e fluxos.
 - [`docs/DIAGNOSTICO.md`](docs/DIAGNOSTICO.md) — diagnóstico remoto, campos, privacidade e fluxo até o GitHub Issues.
+- [`docs/RELATORIOS-AUTOMATICOS.md`](docs/RELATORIOS-AUTOMATICOS.md) — ferramenta para baixar automaticamente os relatórios de diagnóstico do GitHub.
 - [`docs/DEPLOY-WORKER.md`](docs/DEPLOY-WORKER.md) — implantação do Cloudflare Worker.
 - [`docs/GITHUB-APP.md`](docs/GITHUB-APP.md) — criação e configuração do GitHub App.
 - [`docs/ATUALIZACOES.md`](docs/ATUALIZACOES.md) — atualizador, chave de assinatura, backup e publicação de releases.

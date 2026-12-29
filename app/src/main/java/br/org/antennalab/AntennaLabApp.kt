@@ -46,8 +46,9 @@ class AntennaLabApp : Application() {
                 "abertura anterior: ${if (previousOpen == 0L) "nenhuma" else previousOpen.toString()}.",
         )
 
-        DiagnosticsUploadJobService.schedule(this, settings.diagnosticsAutoSend)
-        if (settings.diagnosticsAutoSend && uploader.isConfigured) {
+        // O envio automático de diagnósticos fica sempre ligado (a partir da 0.3.2).
+        DiagnosticsUploadJobService.schedule(this)
+        if (uploader.isConfigured) {
             DiagnosticsUploadJobService.scheduleNow(this)
         }
         UpdateJobService.schedulePeriodic(this, settings.updateAutoCheck)

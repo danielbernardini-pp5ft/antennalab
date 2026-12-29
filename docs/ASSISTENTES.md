@@ -41,7 +41,7 @@ reconhecido, tempo esgotado, resposta inesperada, porta USB não abriu), o
 assistente mostra a dica correspondente e o botão **Registrar este problema no
 diagnóstico**, que guarda um relatório manual com os dispositivos USB presentes
 e a orientação mostrada. O envio segue as regras normais do diagnóstico
-(desligado por padrão; prévia e envio manual na tela Diagnóstico).
+(sempre ligado a partir da 0.3.2; a prévia e o envio manual continuam na tela Diagnóstico).
 
 ## Assistente de calibração — 7 passos
 

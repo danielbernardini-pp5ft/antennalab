@@ -7,10 +7,6 @@ import java.util.UUID
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("antennalab_settings", Context.MODE_PRIVATE)
 
-    var diagnosticsAutoSend: Boolean
-        get() = prefs.getBoolean(KEY_AUTO_SEND, false)
-        set(value) = prefs.edit().putBoolean(KEY_AUTO_SEND, value).apply()
-
     var updateAutoCheck: Boolean
         get() = prefs.getBoolean(KEY_UPDATE_AUTO, true)
         set(value) = prefs.edit().putBoolean(KEY_UPDATE_AUTO, value).apply()
@@ -46,7 +42,6 @@ class SettingsStore(context: Context) {
         set(value) = prefs.edit().putString(KEY_PREFERRED_USB, value).apply()
 
     companion object {
-        private const val KEY_AUTO_SEND = "diagnostics_auto_send"
         private const val KEY_UPDATE_AUTO = "update_auto_check"
         private const val KEY_UPDATE_LAST_CHECK = "update_last_check_ms"
         private const val KEY_UPDATE_AVAILABLE = "update_available_json"

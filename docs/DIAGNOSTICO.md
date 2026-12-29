@@ -59,8 +59,9 @@ versão Android, USB OTG e adaptador. O número de série do aparelho não é co
 
 ## Modos de envio
 
-- **Automático (opt-in)**: desligado por padrão. Ligue em Diagnóstico ou Configurações.
-  O JobScheduler envia os pendentes com backoff e exige rede.
+- **Automático (sempre ligado a partir da 0.3.2)**: o app agenda o JobScheduler
+  (a cada 6 horas) e ao criar um relatório; os pendentes são enviados sozinhos
+  quando há rede, com backoff. Antes da 0.3.2 era opt-in, desligado por padrão.
 - **Manual com prévia**: "Gerar relatório manual (ver antes de enviar)" cria o relatório,
   mostra o conteúdo completo em uma janela acessível (com "Enviar agora" e "Fechar").
 - **Por relatório**: na lista, "Ver relatório de ..." mostra o conteúdo completo;
@@ -103,3 +104,16 @@ Tela Diagnóstico: versão, data de compilação, fabricante/modelo, Android (ve
 arquiteturas, suporte a USB Host, datas de primeira abertura e última abertura,
 identificador da instalação, estado da conexão, estado do serviço, lista de relatórios
 com estado, prévia, envio individual e exclusão, e eventos recentes.
+
+## Baixar os relatórios automaticamente
+
+A ferramenta `tools/diagnostics/fetch-reports.mjs` baixa as issues com o rótulo
+`diagnostics` (abertas e fechadas) para arquivos JSON e Markdown, de forma
+incremental e sem alterar nada no GitHub:
+
+```bash
+node tools/diagnostics/fetch-reports.mjs
+node tools/diagnostics/fetch-reports.mjs --watch --interval 300
+```
+
+Detalhes, opções e agendamento em [`RELATORIOS-AUTOMATICOS.md`](RELATORIOS-AUTOMATICOS.md).
