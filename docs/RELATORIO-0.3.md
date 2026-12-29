@@ -68,7 +68,27 @@ Locais (máquina de desenvolvimento):
 - `:app:assembleDebug`: sucesso.
 - `:app:compileDebugAndroidTestKotlin`: sucesso.
 
-GitHub Actions e emuladores: preencher após a execução da CI e dos 3 emuladores.
+GitHub Actions (`main`, commit `1bb1c56`):
+- `CI`: sucesso (testes unitários, APK debug e Worker).
+- `Testes instrumentados (emulador)`: sucesso nos 3 emuladores (API 31 celular,
+  API 34 celular, API 34 tablet), 10 testes instrumentados cada, incluindo
+  `AssistantUiTest` (3 testes), `AccessibilityUiTest` nas 12 telas e os testes
+  existentes do simulador e de compatibilidade.
+- Falhas encontradas e corrigidas no caminho:
+  1. Na primeira execução, o teste do assistente de conexão procurava o texto
+     "Conexão confirmada", mas a tela do passo 4 mostra "Confira a conexão". O
+     teste foi corrigido.
+  2. Na execução seguinte, o emulador API 34 celular perdeu o foco da janela no
+     meio da classe `AssistantUiTest` (um diálogo do sistema cobriu o app) e os
+     testes seguintes falharam. Correção: o workflow e o `TestSupport.kt` passaram
+     a definir `hide_error_dialogs=1`, desligar animações, acordar/desbloquear a
+     tela e fechar diálogos do sistema antes de cada teste. A execução seguinte
+     passou nos 3 emuladores.
+
+Os testes NÃO comprovam o funcionamento com o MINI60S físico nem com um
+aparelho real. O assistente de calibração foi testado com o simulador; a
+calibração real no menu do MINI60S e a conferência com carga de 50 Ω real
+continuam pendentes.
 
 ## 5. Limitações e pendências
 
