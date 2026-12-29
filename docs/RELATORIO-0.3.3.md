@@ -41,12 +41,36 @@ Antes da correção, a 0.3.2 foi instalada e testada com o simulador interno:
 
 ## 4. Testes da 0.3.3
 
-- `:app:testDebugUnitTest` e `:app:compileDebugAndroidTestKotlin`: a preencher.
-- CI e 3 emuladores: a preencher.
-- Repetição no POCO F2 Pro com o simulador: a preencher (instalar a 0.3.3,
-  gerar relatório manual pendente, reabrir o app e conferir que abre uma única
-  issue).
-- APK e release: a preencher.
+### 4.1 Testes automáticos
+
+- `:app:testDebugUnitTest` e `:app:compileDebugAndroidTestKotlin`: BUILD
+  SUCCESSFUL (local, commit `3b4b1db`).
+- CI e Testes instrumentados (emulador) no commit `3b4b1db`: sucesso nos três
+  emuladores (API 31 celular, API 34 celular, API 34 tablet).
+- Release assinada (run 6): todos os jobs com sucesso (Worker, testes unitários
+  e APK debug, três emuladores e compilação/assinatura/publicação).
+
+### 4.2 Repetição no POCO F2 Pro com o simulador
+
+POCO F2 Pro, Android 12 (API 31); 0.3.3 instalada por cima da 0.3.2 (dados
+preservados):
+
+- Tela inicial: "Versão 0.3.3 (código 6)".
+- Conexão: o simulador conectou ("Conectado: MINI60S/SARK100 (PC Link) ...
+  Modo: SIMULAÇÃO — os dados NÃO vêm do equipamento físico").
+- Configurações: o texto diz que o envio automático de diagnósticos fica sempre
+  ligado; não há checkbox de opt-in.
+- Diagnóstico: "Envio automático: ligado (sempre)", endpoint correto.
+- Relatório manual `df487b5d-ffa4-47d3-8964-ac972f40a2b5` criado em
+  2026-12-29T22:41:33Z no modo SIMULAÇÃO, "Aguardando envio (tentativas: 0)".
+  O app foi forçado a fechar e reaberto sem tocar em "Enviar".
+- O relatório foi enviado sozinho. Foi criada **uma única issue**: #6
+  (`manual_report`, v0.3.3, SIMULAÇÃO). O app mostra "Enviado — problema número
+  6 no GitHub". O mesmo teste na 0.3.2 criou duas issues (#4 e #5); na 0.3.3
+  criou uma. A issue #6 foi fechada como teste.
+- As telas de varredura, calibração e resultados não mudaram entre 0.3.2 e
+  0.3.3 (a única mudança de código foi a serialização do envio); esses fluxos
+  foram validados com o simulador na 0.3.2 no mesmo aparelho.
 
 ## 5. Limitações
 
@@ -57,4 +81,11 @@ Antes da correção, a 0.3.2 foi instalada e testada com o simulador interno:
 
 ## 6. Release
 
-A preencher após a publicação da tag `v0.3.3`.
+- Tag: `v0.3.3` (commit `3b4b1db`).
+- URL: https://github.com/danielbernardini-pp5ft/antennalab/releases/tag/v0.3.3
+- Run "Release assinada" 6, publicado em 2026-12-29T22:31:58Z.
+- APK: `antennalab-0.3.3.apk`, 4.763.445 bytes, SHA-256
+  `23a6c6f07759e55ec611d7cfdbba63089f5eaf62126b5012b429875d530f3226`.
+- `update.json`: versionCode 6, versionName 0.3.3.
+- Assinatura: mesma chave (`9c1230c2...`). Endpoint de diagnósticos presente no
+  dex; o texto "opt-in" está ausente do APK.
