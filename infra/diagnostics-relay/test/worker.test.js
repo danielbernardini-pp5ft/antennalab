@@ -14,7 +14,7 @@ function makeEnv(overrides = {}) {
     GITHUB_REPO: "danielbernardini-pp5ft/antennalab",
     GITHUB_APP_ID: "123",
     GITHUB_INSTALLATION_ID: "456",
-    GITHUB_PRIVATE_KEY: privatePem,
+    GITHUB_APP_PRIVATE_KEY: privatePem,
     ISSUE_LABELS: "diagnostics",
     RATE_LIMIT_MAX: "20",
     ...overrides,
@@ -74,7 +74,7 @@ test("GET /health responde ok e não chama o GitHub", async () => {
     const body = await res.json();
     assert.equal(body.status, "ok");
     assert.equal(body.configured, true);
-    const incomplete = await (await worker.fetch(new Request("https://w.example/health"), makeEnv({ GITHUB_PRIVATE_KEY: "" }))).json();
+    const incomplete = await (await worker.fetch(new Request("https://w.example/health"), makeEnv({ GITHUB_APP_PRIVATE_KEY: "" }))).json();
     assert.equal(incomplete.status, "ok");
     assert.equal(incomplete.configured, false);
     assert.equal(mock.calls.length, 0);
@@ -215,7 +215,7 @@ test("falha do GitHub retorna 502 para o app tentar de novo", async () => {
 test("configuração ausente retorna 503", async () => {
   const mock = mockGitHub();
   try {
-    const res = await worker.fetch(reportRequest(), makeEnv({ GITHUB_PRIVATE_KEY: "" }));
+    const res = await worker.fetch(reportRequest(), makeEnv({ GITHUB_APP_PRIVATE_KEY: "" }));
     assert.equal(res.status, 503);
     assert.equal((await res.json()).error, "service_not_configured");
     assert.equal(mock.calls.length, 0);

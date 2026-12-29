@@ -34,7 +34,7 @@ function missingConfig(env) {
   if (!env.GITHUB_REPO || env.GITHUB_REPO === "PREENCHER") missing.push("GITHUB_REPO");
   if (!env.GITHUB_APP_ID || env.GITHUB_APP_ID === "PREENCHER") missing.push("GITHUB_APP_ID");
   if (!env.GITHUB_INSTALLATION_ID || env.GITHUB_INSTALLATION_ID === "PREENCHER") missing.push("GITHUB_INSTALLATION_ID");
-  if (!env.GITHUB_PRIVATE_KEY) missing.push("GITHUB_PRIVATE_KEY");
+  if (!env.GITHUB_APP_PRIVATE_KEY) missing.push("GITHUB_APP_PRIVATE_KEY");
   return missing;
 }
 

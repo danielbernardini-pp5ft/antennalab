@@ -4,6 +4,18 @@ O Worker (`infra/diagnostics-relay`) recebe os relatórios do AntennaLab em
 `POST /v1/reports`, valida os dados, aplica filtro de privacidade e limite de
 taxa, e cria ou comenta uma issue no GitHub usando o GitHub App.
 
+## Instância de produção (29/12/2026)
+
+- Endpoint: `https://antennalab-diagnostics.antennalab.workers.dev/v1/reports`
+- Saúde: `https://antennalab-diagnostics.antennalab.workers.dev/health`
+- Subdomínio `workers.dev` da conta: `antennalab`
+- GitHub App `antennalab-diagnostics`: App ID `6454314`, instalação `199117950` no repositório `danielbernardini-pp5ft/antennalab`
+- Limite de taxa em KV: namespace `ANTENNALAB_RATE_LIMIT`, binding `RATE_LIMIT_KV`
+- Segredo `GITHUB_APP_PRIVATE_KEY` configurado no Worker; variable `DIAGNOSTICS_URL` definida no repositório
+- Teste de fumaça: `/health` com `configured: true`; o POST de teste criou uma issue e o reenvio foi tratado como duplicado
+
+Os passos abaixo reinstalam ou alteram o Worker.
+
 Pré-requisitos: conta Cloudflare com Workers, GitHub App criado e instalado
 (`docs/GITHUB-APP.md`), Node.js 24 no computador.
 

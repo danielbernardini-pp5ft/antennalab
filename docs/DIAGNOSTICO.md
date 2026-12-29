@@ -72,6 +72,13 @@ versão Android, USB OTG e adaptador. O número de série do aparelho não é co
 
 ## Configuração do endpoint
 
+**Estado atual (29/12/2026):** o Worker está publicado em
+`https://antennalab-diagnostics.antennalab.workers.dev/v1/reports`, com limite de
+taxa em KV, e o GitHub App `antennalab-diagnostics` está instalado no repositório.
+A variable `DIAGNOSTICS_URL` do repositório aponta para esse endereço; a partir da
+versão 0.3.1, o APK oficial já é compilado com o endpoint configurado. Os passos
+abaixo servem para reinstalar ou montar outro ambiente.
+
 1. Faça o deploy do Worker seguindo [`DEPLOY-WORKER.md`](DEPLOY-WORKER.md) e crie o
    GitHub App seguindo [`GITHUB-APP.md`](GITHUB-APP.md).
 2. Informe o endereço completo (termina em `/v1/reports`) de uma destas formas:

@@ -132,8 +132,10 @@ Se algo falhar (não conecta, varredura para no meio, resposta estranha):
 2. Toque em **Ver relatório de ...** para ler o que será enviado.
 3. Toque em **Enviar relatório de ... agora** (ou em **Enviar relatórios
    pendentes agora**).
-4. Se aparecer "Serviço de diagnóstico não configurado neste build", anote o
-   horário e descreva o problema no GitHub ou avise o responsável.
+4. A partir da versão 0.3.1, o APK oficial já vem com o serviço de diagnóstico
+   configurado. Se aparecer "Serviço de diagnóstico não configurado neste build"
+   (builds sem endpoint), anote o horário e descreva o problema no GitHub ou
+   avise o responsável.
 5. Quando o envio termina, o app mostra "Enviado — problema número N no GitHub".
    O relatório vira uma issue em:
    https://github.com/danielbernardini-pp5ft/antennalab/issues
@@ -159,7 +161,7 @@ Se algo falhar (não conecta, varredura para no meio, resposta estranha):
 | "O equipamento não respondeu ao teste de protocolo" | Confirme que o LCD mostra Waiting Link. Use o cabo certo. |
 | "não tem driver serial compatível" | O chip do conversor não é reconhecido. Envie o relatório: ele traz VID, PID e interfaces. |
 | Varredura para no meio | Envie o relatório. Pode ser passo pequeno demais ou problema de comunicação. |
-| "Serviço de diagnóstico não configurado neste build" | O endpoint ainda não foi configurado nesta versão; use o relatório manual e avise o responsável. |
+| "Serviço de diagnóstico não configurado neste build" | Só ocorre em builds sem endpoint. A partir da 0.3.1, o APK oficial já tem o serviço configurado; instale a versão mais recente. Se persistir, avise o responsável. |
 | Não encontro CALIBRATION no menu do MINI60S | Pressione SET devagar, um toque por vez, até aparecer `CALIBRATION` (ou `CAL`/`Calibrate`). Para escolher use DOWN; para sair use UP. Se o seu aparelho não tiver o menu, consulte o manual dele. |
 | Carga de 50 Ω deu ROE alto ou resistência longe de 50 Ω | Confira se a carga é mesmo de 50 Ω, se o conector está firme e se o MINI60S está em PC Link. Repita a calibração pelo assistente. Se continuar, registre o resultado no diagnóstico e envie. |
 | O LCD mostrou erro durante a calibração | Limpe os contatos do conector, confira o valor da carga e recomece. Se o erro continuar, desligue e ligue o MINI60S e tente de novo. |

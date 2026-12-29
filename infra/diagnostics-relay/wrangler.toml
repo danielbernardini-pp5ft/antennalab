@@ -5,10 +5,10 @@ workers_dev = true
 
 [vars]
 GITHUB_REPO = "danielbernardini-pp5ft/antennalab"
-# Preencha com o ID do GitHub App (aparece na página de configurações do App).
-GITHUB_APP_ID = "PREENCHER"
-# Preencha com o ID da instalação do App no repositório antennalab.
-GITHUB_INSTALLATION_ID = "PREENCHER"
+# ID do GitHub App AntennaLab Diagnostics (settings/apps).
+GITHUB_APP_ID = "6454314"
+# ID da instalação do App no repositório antennalab.
+GITHUB_INSTALLATION_ID = "199117950"
 # Rótulos aplicados às issues. Crie o rótulo "diagnostics" no repositório antes do deploy.
 ISSUE_LABELS = "diagnostics"
 # Limite de requisições por instalação (ou IP) por hora.
@@ -17,7 +17,7 @@ RATE_LIMIT_MAX = "20"
 # A chave privada do GitHub App NUNCA fica neste arquivo.
 # Configure com: wrangler secret put GITHUB_APP_PRIVATE_KEY
 #
-# Para limite de taxa consistente entre isolates, crie um namespace KV e descomente:
-# [[kv_namespaces]]
-# binding = "RATE_LIMIT_KV"
-# id = "PREENCHER_ID_DO_KV"
+# Limite de taxa consistente entre isolates (namespace KV criado na conta Cloudflare).
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "da08dbe1bdf44d35bd89c27258ddd25a"

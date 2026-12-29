@@ -49,7 +49,7 @@ export async function getInstallationToken(env, fetchImpl = fetch, nowMs = Date.
   const cacheKey = `${env.GITHUB_APP_ID}:${env.GITHUB_INSTALLATION_ID}`;
   const cached = tokenCache.get(cacheKey);
   if (cached && cached.expiresAtMs - 5 * 60 * 1000 > nowMs) return cached.token;
-  const jwt = await createAppJwt(env.GITHUB_APP_ID, env.GITHUB_PRIVATE_KEY, Math.floor(nowMs / 1000));
+  const jwt = await createAppJwt(env.GITHUB_APP_ID, env.GITHUB_APP_PRIVATE_KEY, Math.floor(nowMs / 1000));
   const response = await fetchImpl(`${API}/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, {
     method: "POST",
     headers: githubHeaders(jwt),

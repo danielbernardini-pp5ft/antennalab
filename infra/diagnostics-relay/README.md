@@ -7,6 +7,9 @@ O APK não contém token do GitHub: só conhece o endereço HTTPS do Worker.
 Guias passo a passo com os comandos exatos: [`docs/DEPLOY-WORKER.md`](../../docs/DEPLOY-WORKER.md)
 (Cloudflare) e [`docs/GITHUB-APP.md`](../../docs/GITHUB-APP.md) (GitHub App).
 
+**Instância de produção:** `https://antennalab-diagnostics.antennalab.workers.dev`
+(endpoint `/v1/reports`; saúde `/health`).
+
 ## Endpoints
 
 | Método | Caminho | Resposta |
