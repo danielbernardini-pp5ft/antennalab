@@ -26,7 +26,7 @@ app Android (br.org.antennalab)
 | `:device:simulator` | transporte simulado com falhas injetáveis e modelo de antena | JVM |
 | `:feature:diagnostics` | categorias, relatório, `PrivacyFilter`, `Fingerprint`, `RetryPolicy`, `ReportFormat` | JVM |
 | `:feature:updater` | `UpdateManifest`, `UpdateChecker`, `Sha256`, `ManifestValidator` | JVM |
-| `:app` | telas, USB serial, JobScheduler, histórico, exportação, diagnóstico, atualização | JVM + instrumentados |
+| `:app` | telas, assistentes de conexão/calibração, USB serial, JobScheduler, histórico, exportação, diagnóstico, atualização | JVM + instrumentados |
 | `infra/diagnostics-relay` | Worker Cloudflare + testes | Node |
 
 ## Fluxo de uma varredura
@@ -38,6 +38,22 @@ app Android (br.org.antennalab)
 4. Cada linha `SWR,R,X,Z` vira `SweepPoint` (frequência calculada por
    `início + índice × passo`; `X` é módulo, sem sinal).
 5. `ResultsActivity`/`HistoryActivity` analisam, marcam e exportam (CSV, TXT, JSON).
+
+## Fluxo dos assistentes
+
+- **Assistente de conexão** (`ConnectionAssistantActivity` + `ConnectionAssistant`):
+  5 passos (PC Link → cabo OTG → seleção/permissão USB → confirmação → conclusão).
+  Reutiliza o mesmo `LabController`/`UsbSerialTransport` da tela Conexão; o
+  aparelho não é colocado em PC Link pelo app. Em falha, mostra a dica da
+  categoria (`DiagnosticsCategory.classifyConnectError`) e pode criar um relatório
+  manual `manual_report` pelo módulo `ui.connection_assistant`.
+- **Assistente de calibração** (`CalibrationAssistantActivity` +
+  `CalibrationAssistant`): 7 passos. O protocolo PC Link não tem comando de
+  calibração; o assistente orienta o menu do próprio MINI60S (cargas 50 Ω, 150 Ω,
+  274 Ω; siga o LCD) e faz uma conferência opcional com carga de 50 Ω via
+  `LabController.measureAt`, avaliando ROE ≤ 1.20 e R entre 45 e 55 Ω. Nenhum
+  comando novo é enviado ao aparelho. O resultado pode virar relatório manual
+  `manual_report` pelo módulo `ui.calibration_assistant`.
 
 ## Fluxo de diagnóstico
 

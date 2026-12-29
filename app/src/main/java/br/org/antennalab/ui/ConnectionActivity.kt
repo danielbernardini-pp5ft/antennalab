@@ -94,6 +94,9 @@ class ConnectionActivity : AppCompatActivity() {
                 "cabo USB do MINI60S ao celular. O aplicativo não consegue entrar no PC Link sozinho.",
         )
         usbSupportView = screen.addText("", focusable = true)
+        screen.addButton("Abrir assistente de conexão (passo a passo)") {
+            startActivity(Intent(this, ConnectionAssistantActivity::class.java))
+        }
         screen.addButton("Conectar simulador (sem hardware)") { connectSimulator() }
         screen.addButton("Desconectar") { disconnect() }
         screen.addButton("Atualizar lista de dispositivos USB") { listUsbDevices() }

@@ -7,11 +7,13 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
 
 ## Estado
 
-- **Versão atual:** `0.2.0` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
+- **Versão atual:** `0.3.0` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
 - **Fase 1** concluída: [`docs/RELATORIO-FASE-1.md`](docs/RELATORIO-FASE-1.md)
 - **Fase 2** concluída: [`docs/RELATORIO-FASE-2.md`](docs/RELATORIO-FASE-2.md)
 - **Missão 0.2** (diagnóstico remoto completo, compatibilidade e guia do proprietário):
   [`docs/RELATORIO-MISSAO-0.2.md`](docs/RELATORIO-MISSAO-0.2.md)
+- **Versão 0.3.0** (assistentes de conexão e de calibração):
+  [`docs/RELATORIO-0.3.md`](docs/RELATORIO-0.3.md)
 
 O MINI60S físico não está disponível no desenvolvimento. Driver, protocolo e
 simulador são testados de forma automatizada; **isso não comprova o
@@ -20,7 +22,8 @@ proprietário do analisador, em celulares e tablets Android próprios.
 
 ## Guias principais
 
-- [`docs/GUIA-PROPRIETARIO-MINI60S.md`](docs/GUIA-PROPRIETARIO-MINI60S.md) — passo a passo para instalar, conectar, diagnosticar, varrer e enviar relatórios.
+- [`docs/GUIA-PROPRIETARIO-MINI60S.md`](docs/GUIA-PROPRIETARIO-MINI60S.md) — passo a passo para instalar, conectar, diagnosticar, calibrar, varrer e enviar relatórios.
+- [`docs/ASSISTENTES.md`](docs/ASSISTENTES.md) — assistentes de conexão (5 passos) e de calibração (7 passos), limites e testes.
 - [`docs/INSTALACAO.md`](docs/INSTALACAO.md) — instalação, TalkBack, simulador e uso com o MINI60S.
 - [`docs/COMPATIBILIDADE.md`](docs/COMPATIBILIDADE.md) — matriz do que foi testado e do que está pendente.
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — arquitetura e fluxos.
@@ -41,7 +44,7 @@ proprietário do analisador, em celulares e tablets Android próprios.
 | `:device:simulator` | transporte simulado com modelo de antena e injeção de falhas |
 | `:feature:diagnostics` | relatório, filtro de privacidade, fingerprint, novas tentativas, prévia |
 | `:feature:updater` | manifesto, validação, SHA-256 |
-| `:app` | telas, USB serial, JobScheduler, histórico, exportação, diagnóstico e atualização |
+| `:app` | telas, assistentes de conexão e calibração, USB serial, JobScheduler, histórico, exportação, diagnóstico e atualização |
 | `infra/diagnostics-relay` | Cloudflare Worker + testes Node que transformam relatórios em issues |
 | `tools/release` | geração do manifesto `update.json` |
 
@@ -69,7 +72,7 @@ cd infra/diagnostics-relay && node --test
 ## Limites conhecidos
 
 - O MINI60S físico não foi testado; driver e simulador não comprovam o hardware.
-- O protocolo não fornece sinal de reatância, S11 complexo, S21, calibração pelo app, bateria ou SD.
+- O protocolo não fornece sinal de reatância, S11 complexo, S21, bateria ou SD, e não tem comando de calibração: o assistente de calibração orienta o menu do próprio MINI60S e confere o resultado; o app não calibra o aparelho.
 - O deploy real do Worker e do GitHub App depende das contas do mantenedor
   (`docs/DEPLOY-WORKER.md` e `docs/GITHUB-APP.md`).
 - A revisão manual com TalkBack em aparelho real ainda é recomendada.

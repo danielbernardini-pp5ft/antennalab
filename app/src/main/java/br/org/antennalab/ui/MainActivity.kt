@@ -21,7 +21,9 @@ class MainActivity : AppCompatActivity() {
         screen.addText("Versão ${BuildConfig.VERSION_NAME} (código ${BuildConfig.VERSION_CODE})")
 
         screen.addButton("Conexão") { open(ConnectionActivity::class.java) }
+        screen.addButton("Assistente de conexão") { open(ConnectionAssistantActivity::class.java) }
         screen.addButton("Varredura") { open(SweepActivity::class.java) }
+        screen.addButton("Assistente de calibração") { open(CalibrationAssistantActivity::class.java) }
         screen.addButton("Resultados") { open(ResultsActivity::class.java) }
         screen.addButton("Marcadores") { open(MarkersActivity::class.java) }
         screen.addButton("Histórico") { open(HistoryActivity::class.java) }

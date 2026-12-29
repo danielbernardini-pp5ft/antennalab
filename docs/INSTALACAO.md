@@ -12,8 +12,9 @@
 2. Abra o arquivo no gerenciador de arquivos do aparelho. O Android vai pedir
    permissão "Instalar aplicativos desconhecidos" para o gerenciador de arquivos;
    permita e confirme.
-3. Abra o AntennaLab. A tela inicial mostra os menus: Conexão, Varredura, Resultados,
-   Marcadores, Histórico, Ferramentas, Diagnóstico, Atualização e Configurações.
+3. Abra o AntennaLab. A tela inicial mostra os menus: Conexão, Assistente de conexão,
+   Varredura, Assistente de calibração, Resultados, Marcadores, Histórico, Ferramentas,
+   Diagnóstico, Atualização e Configurações.
 
 Obs.: no POCO F2 Pro (MIUI), se a instalação for bloqueada, desative temporariamente
 "Otimização MIUI" em Opções do desenvolvedor ou instale via `adb install`.
@@ -26,9 +27,21 @@ Obs.: no POCO F2 Pro (MIUI), se a instalação for bloqueada, desative temporari
 - O modo de simulação é sempre anunciado por extenso ("SIMULAÇÃO — os dados NÃO vêm do equipamento físico").
 - A revisão manual com TalkBack ligado no aparelho é recomendada.
 
+## Assistentes de conexão e de calibração
+
+- **Assistente de conexão:** guia o modo PC Link, o cabo OTG, a escolha do
+  dispositivo, a permissão USB e a confirmação; em falhas mostra a orientação
+  prática e permite registrar o problema no diagnóstico. Também permite usar o
+  simulador. Detalhes em [`ASSISTENTES.md`](ASSISTENTES.md).
+- **Assistente de calibração:** o app **não calibra** o MINI60S pelo protocolo PC
+  Link. O assistente orienta o procedimento manual no menu do aparelho (cargas de
+  50 Ω, 150 Ω e 274 Ω; siga o LCD) e oferece uma conferência aproximada com carga
+  de 50 Ω (ROE até 1.20 e R entre 45 e 55 Ω). Detalhes em [`ASSISTENTES.md`](ASSISTENTES.md).
+
 ## Usar o simulador (sem hardware)
 
-1. Conexão → "Conectar simulador (sem hardware)".
+1. Conexão → "Conectar simulador (sem hardware)", ou Assistente de conexão →
+   "Usar o simulador (sem hardware)".
 2. Varredura → conferir 7.0 a 7.3 MHz, passo 25 kHz → "Iniciar varredura".
 3. Resultados → análise, marcadores e exportação; Histórico → medições salvas.
 4. O simulador usa o mesmo driver do MINI60S e serve para testar o aplicativo.
@@ -45,8 +58,10 @@ Obs.: no POCO F2 Pro (MIUI), se a instalação for bloqueada, desative temporari
    → confirme a permissão USB do Android.
 4. O app identifica o banner do SARK100/MINI60S (57600 8N1), faz varredura por faixa
    e passo (`scan início fim passo`), medição pontual (`freq`/`imp`) e comandos de teste.
-5. O MINI60S não informa sinal da reatância, S11 complexo, S21, calibração pelo app,
-   bateria nem cartão SD; o app mostra apenas o que o protocolo fornece.
+5. O MINI60S não informa sinal da reatância, S11 complexo, S21, bateria nem cartão SD,
+   e o protocolo não tem comando de calibração; o app mostra apenas o que o protocolo
+   fornece. Para calibrar, use o menu do próprio aparelho com o assistente de calibração
+   como guia.
 
 ## Limites do protocolo
 

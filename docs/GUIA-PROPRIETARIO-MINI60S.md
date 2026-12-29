@@ -56,6 +56,13 @@ relatórios são o que permitem corrigir problemas e publicar novas versões.
    - "Conectado: MINI60S/SARK100 (PC Link)." = deu certo.
    - Se aparecer falha, veja **Problemas comuns** abaixo.
 
+**Atalho recomendado — Assistente de conexão:** na tela inicial, toque em
+**Assistente de conexão** (ou em **Abrir assistente de conexão (passo a passo)**
+na tela Conexão). Ele mostra os mesmos passos um por vez, verifica o USB Host,
+lista os dispositivos, pede a permissão e, se algo falhar, explica o motivo e o
+que verificar. Também tem o botão **Usar o simulador (sem hardware)** para testar
+sem o aparelho. Detalhes em `docs/ASSISTENTES.md`.
+
 ## 5. Executar o diagnóstico técnico
 
 1. Na tela inicial, abra **Diagnóstico**.
@@ -84,7 +91,39 @@ relatórios são o que permitem corrigir problemas e publicar novas versões.
    Você pode ver análise, criar marcadores e exportar CSV, TXT ou JSON.
 6. O histórico fica em **Histórico** no aparelho.
 
-## 7. Enviar um relatório de problema
+## 7. Calibrar o MINI60S (assistente de calibração)
+
+O AntennaLab **não calibra o MINI60S pelo aplicativo**. O protocolo PC Link não
+tem comando de calibração; a calibração é feita no menu do próprio aparelho e
+fica guardada nele. O assistente de calibração só orienta e confere o resultado.
+
+1. Na tela inicial, toque em **Assistente de calibração**.
+2. Leia o passo 1 e toque em **Entendi — ver as cargas necessárias**.
+3. Separe cargas de referência de **50 Ω, 150 Ω e 274 Ω** (alguns aparelhos
+   mostram 275 Ω). Siga sempre o que o LCD do seu MINI60S pedir, inclusive se
+   pedir aberto/sem carga. Use cargas de calibração ou resistores não indutivos.
+4. Toque em **Já tenho as cargas separadas — continuar**.
+5. No MINI60S, pressione **SET** repetidamente até o LCD mostrar **CALIBRATION**
+   (pode aparecer `CAL` ou `Calibrate`) e pressione **DOWN**. O LCD pede a
+   primeira carga.
+6. Toque em **O LCD está pedindo uma carga — continuar** e siga as cargas
+   pedidas pelo LCD: conecte a carga na saída de antena, pressione **DOWN** para
+   confirmar, aguarde a próxima e repita até aparecer `Done`/`OK`.
+7. Toque em **Terminei as cargas e o LCD indicou o fim — continuar**.
+8. Saia do menu (UP, se o aparelho pedir), retire a carga de calibração e
+   reconecte a antena ou uma carga de 50 Ω.
+9. Para usar o app, coloque o MINI60S de novo em **PC Link** (SET até `PC Link`,
+   DOWN, até `Waiting Link`), conecte o cabo e permita o USB. Use o **Assistente
+   de conexão** se precisar.
+10. **Conferência opcional:** toque em **Vou verificar com carga de 50 Ω no app**.
+    Com a carga de 50 Ω conectada e o MINI60S em PC Link, toque em **Medir carga
+    de 50 Ω agora**. Referência aproximada: ROE até 1.20 e resistência entre 45 e
+    55 Ω. O MINI60S só informa o módulo da reatância; esta conferência não
+    substitui o procedimento do fabricante.
+11. Se o resultado ficar fora do esperado, repita a calibração ou toque em
+    **Registrar resultado no diagnóstico** e envie o relatório (seção 8).
+
+## 8. Enviar um relatório de problema
 
 Se algo falhar (não conecta, varredura para no meio, resposta estranha):
 
@@ -99,7 +138,7 @@ Se algo falhar (não conecta, varredura para no meio, resposta estranha):
    O relatório vira uma issue em:
    https://github.com/danielbernardini-pp5ft/antennalab/issues
 
-## 8. Verificar se existe atualização
+## 9. Verificar se existe atualização
 
 1. Na tela inicial, abra **Atualização**.
 2. Toque em **Verificar atualizações agora**.
@@ -121,6 +160,9 @@ Se algo falhar (não conecta, varredura para no meio, resposta estranha):
 | "não tem driver serial compatível" | O chip do conversor não é reconhecido. Envie o relatório: ele traz VID, PID e interfaces. |
 | Varredura para no meio | Envie o relatório. Pode ser passo pequeno demais ou problema de comunicação. |
 | "Serviço de diagnóstico não configurado neste build" | O endpoint ainda não foi configurado nesta versão; use o relatório manual e avise o responsável. |
+| Não encontro CALIBRATION no menu do MINI60S | Pressione SET devagar, um toque por vez, até aparecer `CALIBRATION` (ou `CAL`/`Calibrate`). Para escolher use DOWN; para sair use UP. Se o seu aparelho não tiver o menu, consulte o manual dele. |
+| Carga de 50 Ω deu ROE alto ou resistência longe de 50 Ω | Confira se a carga é mesmo de 50 Ω, se o conector está firme e se o MINI60S está em PC Link. Repita a calibração pelo assistente. Se continuar, registre o resultado no diagnóstico e envie. |
+| O LCD mostrou erro durante a calibração | Limpe os contatos do conector, confira o valor da carga e recomece. Se o erro continuar, desligue e ligue o MINI60S e tente de novo. |
 
 ## O que enviar para ajudar na correção
 

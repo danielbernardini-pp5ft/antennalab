@@ -20,18 +20,20 @@ celulares/tablets físicos nem com o MINI60S físico.
 
 | Versão Android | Dispositivo/emulador | Perfil | Testes | Resultado |
 | --- | --- | --- | --- | --- |
-| API 31 (Android 12) | Emulador (CI, KVM) | Pixel 5 (celular) | 7 instrumentados (simulador, acessibilidade, compatibilidade) | Passou na GitHub Actions |
-| API 34 (Android 14) | Emulador (CI, KVM) | Pixel 5 (celular) | 7 instrumentados (simulador, acessibilidade, rotação, diagnóstico, assinatura) | Passou após corrigir a permissão `ACCESS_NETWORK_STATE` |
-| API 34 (Android 14) | Emulador (CI, KVM) | Pixel C (tablet) | 7 instrumentados | Passou na GitHub Actions |
+| API 31 (Android 12) | Emulador (CI, KVM) | Pixel 5 (celular) | 10 instrumentados (simulador, acessibilidade, compatibilidade, assistentes) | Passou na GitHub Actions |
+| API 34 (Android 14) | Emulador (CI, KVM) | Pixel 5 (celular) | 10 instrumentados (simulador, acessibilidade, rotação, diagnóstico, assinatura, assistentes) | Passou após corrigir a permissão `ACCESS_NETWORK_STATE` |
+| API 34 (Android 14) | Emulador (CI, KVM) | Pixel C (tablet) | 10 instrumentados | Passou na GitHub Actions |
 
 Na primeira execução em API 34, os dois emuladores falharam porque o JobScheduler com
 rede exige `ACCESS_NETWORK_STATE` no Android 14 e o app fechava na abertura. A
 permissão foi adicionada e a execução seguinte passou nos 3 emuladores.
 
 Testes instrumentados cobrem: fluxo completo do simulador pela interface,
-rótulos/altura dos controles nas 10 telas, rotação com campo preenchido,
+rótulos/altura dos controles nas 12 telas, rotação com campo preenchido,
 identificação do aparelho Android/ABI/USB Host no relatório, prévia e exclusão de
-relatórios, verificação de assinatura do próprio APK, fila local persistente.
+relatórios, verificação de assinatura do próprio APK, fila local persistente,
+assistente de conexão (passos e simulador) e assistente de calibração (aviso de
+que o app não calibra, passos e conferência com carga de 50 Ω no simulador).
 
 ## O que NÃO foi testado (pendente de dispositivo real)
 
@@ -45,6 +47,8 @@ relatórios, verificação de assinatura do próprio APK, fila local persistente
 | Dispositivo USB desconhecido (VID/PID fora da lista) | Relatado no diagnóstico com VID/PID/interfaces; falta teste físico |
 | Falha de inicialização serial (driver/porta) | Classificada como `serial_error`; falta teste físico |
 | Varredura real no MINI60S (tempo, PC Link, respostas) | Pendente — hardware indisponível |
+| Calibração real do MINI60S (menu do aparelho) e conferência com carga de 50 Ω real | Pendente — hardware indisponível; o assistente apenas orienta e avalia o ponto medido |
+| Assistentes com leitor de tela TalkBack em aparelho real | Pendente — revisão manual |
 | TalkBack ligado por uma pessoa em aparelho real | Pendente — revisão manual |
 | Instalação do APK release sobre versão anterior e preservação de dados | Mecanismo oficial do Android com verificação de assinatura; falta teste real de atualização |
 | Fontes e tamanhos de tela extremos (fonte grande, tablet pequeno) | Layout usa dp/sp e rolagem; falta revisão visual real |
