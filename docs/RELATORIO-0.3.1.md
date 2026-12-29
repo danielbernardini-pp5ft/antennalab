@@ -72,6 +72,16 @@ emulador), executados de novo no CI e nos 3 emuladores. No commit `ca06900`, o
 CI (testes unitários, APK debug e Worker) e os 3 emuladores passaram; o workflow
 `Release assinada` da tag `v0.3.1` repetiu tudo com sucesso.
 
+Teste no aparelho real (29/12/2026): POCO F2 Pro (Xiaomi lmi, Android 12, API
+31), com o APK oficial 0.3.1 instalado via USB. O app abriu com "Versão 0.3.1
+(código 4)"; as telas Diagnóstico e Configurações mostraram o serviço
+`https://antennalab-diagnostics.antennalab.workers.dev/v1/reports` e o envio
+automático desligado. Um relatório manual (`manual_report`) foi gerado e enviado
+pelo app; o app mostrou "Enviado — problema número 3 no GitHub" e a issue #3 foi
+criada com o rótulo `diagnostics`, os dados do aparelho e os eventos recentes,
+sem dados pessoais. A issue de teste foi fechada depois da validação. O MINI60S
+físico não estava conectado; a conexão USB com o equipamento não foi testada.
+
 ## 5. Limitações e pendências
 
 - O MINI60S físico continua sem teste; driver e simulador não comprovam o
