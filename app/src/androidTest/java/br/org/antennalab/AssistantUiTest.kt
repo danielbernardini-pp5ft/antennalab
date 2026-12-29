@@ -52,7 +52,7 @@ class AssistantUiTest {
             waitForText("Passo 3 de 5")
             clickButton("Usar o simulador (sem hardware)")
             waitForText("Passo 4 de 5", 15_000)
-            waitForText("Conexão confirmada")
+            waitForText("Confira a conexão")
             waitForText("SIMULAÇÃO")
             clickButton("Continuar")
             waitForText("Passo 5 de 5")
