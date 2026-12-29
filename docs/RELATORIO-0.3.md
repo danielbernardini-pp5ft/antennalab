@@ -106,4 +106,5 @@ continuam pendentes.
 - URL: https://github.com/danielbernardini-pp5ft/antennalab/releases/tag/v0.3.0
 - APK: https://github.com/danielbernardini-pp5ft/antennalab/releases/download/v0.3.0/antennalab-0.3.0.apk
 - Manifesto: https://github.com/danielbernardini-pp5ft/antennalab/releases/latest/download/update.json
-- SHA-256, tamanho e verificação de assinatura: preencher após a publicação.
+- SHA-256, tamanho e verificação de assinatura do APK: ver o asset `.sha256` e o
+  `update.json` da release.
