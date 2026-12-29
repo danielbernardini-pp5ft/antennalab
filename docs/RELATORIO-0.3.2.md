@@ -69,9 +69,17 @@ Nada foi validado com o MINI60S físico.
 
 - Worker (`node --test` em `infra/diagnostics-relay`): 22 testes, 0 falhas
   (código do Worker não mudou nesta versão).
-- Aplicativo: testes JVM e instrumentados executados no CI e nos 3 emuladores.
+- Local: `:app:testDebugUnitTest` e `:app:compileDebugAndroidTestKotlin`
+  terminaram com sucesso (testes JVM e compilação dos testes instrumentados).
+- GitHub Actions no commit `569f107`: CI (testes unitários, APK debug e Worker)
+  e os 3 emuladores passaram. O workflow `Release assinada` da tag `v0.3.2`
+  repetiu tudo com sucesso (execução número 5).
 - Ferramenta de relatórios: execução real contra o GitHub, download das issues
-  #1–#3 e teste de execução incremental.
+  #1–#3 (JSON, Markdown e índice) e segunda execução com 0 downloads e 3 issues
+  sem mudança.
+- APK 0.3.2: `aapt` confirma `versionCode` 5 e `versionName` 0.3.2; `apksigner`
+  confirma o mesmo certificado das versões anteriores; o `classes.dex` contém o
+  endpoint de diagnóstico e o texto "sempre", e não contém "opt-in".
 
 Os testes NÃO comprovam o funcionamento com o MINI60S físico.
 
@@ -82,8 +90,26 @@ Os testes NÃO comprovam o funcionamento com o MINI60S físico.
   atrasar a execução periódica. Ao criar um relatório, o app também agenda um
   envio imediato.
 - O MINI60S físico continua sem teste.
+- O teste no aparelho real com a 0.3.2 (envio automático sem toque) não foi
+  feito; o POCO F2 Pro está com a 0.3.1 instalada.
 - Revisão manual com TalkBack ligado em aparelho real continua necessária.
 
 ## 7. Release
 
-A preencher após a publicação da tag `v0.3.2`.
+- Tag: `v0.3.2` (commit `569f107`)
+- URL: https://github.com/danielbernardini-pp5ft/antennalab/releases/tag/v0.3.2
+- APK: https://github.com/danielbernardini-pp5ft/antennalab/releases/download/v0.3.2/antennalab-0.3.2.apk
+  (4.763.461 bytes; SHA-256 `78f65f3e9b2b3621e59cab0dbe4c4c3e1a3b63396cfca4343780c5a78ae08361`)
+- Manifesto: https://github.com/danielbernardini-pp5ft/antennalab/releases/latest/download/update.json
+  (`versionCode` 5, `versionName` 0.3.2, mesmo SHA-256, tamanho e notas da tag)
+- Verificações no APK baixado: `sha256sum` e o asset `.sha256` batem com o
+  `update.json`; `aapt` confirma `versionCode` 5 e `versionName` 0.3.2;
+  `apksigner` confirma signatário único
+  `CN=AntennaLab, OU=PP5FT, O=AntennaLab, C=BR`, certificado SHA-256
+  `9c1230c2b06cdf52a9e6710d49ff1311eeb370427a0dcc306713aaa3b9d116ee` (o mesmo das
+  versões 0.1.0, 0.2.0, 0.3.0 e 0.3.1); o `classes.dex` contém
+  `https://antennalab-diagnostics.antennalab.workers.dev/v1/reports` e não
+  contém o texto "opt-in".
+- Workflow `Release assinada` da tag `v0.3.2` (execução número 5): sucesso em CI
+  e Worker, 3 emuladores (API 31 celular, API 34 celular, API 34 tablet) e
+  publicação.
