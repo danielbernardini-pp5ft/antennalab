@@ -62,6 +62,10 @@ jobs:
             adb shell wm dismiss-keyguard || true
             adb shell settings put system accelerometer_rotation 0 || true
             adb shell settings put system user_rotation 0 || true
+            adb shell settings put global hide_error_dialogs 1 || true
+            adb shell settings put global window_animation_scale 0 || true
+            adb shell settings put global transition_animation_scale 0 || true
+            adb shell settings put global animator_duration_scale 0 || true
             ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 
       - name: Guardar relatórios instrumentados
