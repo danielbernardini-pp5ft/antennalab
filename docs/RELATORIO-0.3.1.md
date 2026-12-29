@@ -68,8 +68,9 @@ físico.
   recém-criada. Reenvios com alguns segundos de intervalo foram deduplicados.
 
 Testes do aplicativo: os mesmos da 0.3.0 (JVM e 10 testes instrumentados por
-emulador), executados de novo no CI e nos 3 emuladores para o commit da tag
-`v0.3.1`.
+emulador), executados de novo no CI e nos 3 emuladores. No commit `ca06900`, o
+CI (testes unitários, APK debug e Worker) e os 3 emuladores passaram; o workflow
+`Release assinada` da tag `v0.3.1` repetiu tudo com sucesso.
 
 ## 5. Limitações e pendências
 
@@ -83,4 +84,20 @@ emulador), executados de novo no CI e nos 3 emuladores para o commit da tag
 
 ## 6. Release
 
-A preencher após a publicação da tag `v0.3.1`.
+- Tag: `v0.3.1` (commit `ca06900`)
+- URL: https://github.com/danielbernardini-pp5ft/antennalab/releases/tag/v0.3.1
+- APK: https://github.com/danielbernardini-pp5ft/antennalab/releases/download/v0.3.1/antennalab-0.3.1.apk
+  (4.763.549 bytes; SHA-256 `79870a6ec5a6ba84de6a1cb0b312fb9322041cab9c8533ab33fdbfcf18a45502`)
+- Manifesto: https://github.com/danielbernardini-pp5ft/antennalab/releases/latest/download/update.json
+  (`versionCode` 4, `versionName` 0.3.1, mesmo SHA-256, tamanho e notas da tag)
+- Verificações no APK baixado: `aapt` confirma `versionCode` 4 e `versionName`
+  0.3.1; `apksigner` confirma signatário único
+  `CN=AntennaLab, OU=PP5FT, O=AntennaLab, C=BR`, certificado SHA-256
+  `9c1230c2b06cdf52a9e6710d49ff1311eeb370427a0dcc306713aaa3b9d116ee` (o mesmo das
+  versões 0.1.0, 0.2.0 e 0.3.0); `sha256sum` e o asset `.sha256` batem com o
+  `update.json`; o `classes.dex` contém
+  `https://antennalab-diagnostics.antennalab.workers.dev/v1/reports`, então o
+  endpoint de diagnóstico está embutido no APK oficial.
+- Workflow `Release assinada` da tag `v0.3.1` (execução número 4): sucesso em CI
+  e Worker, 3 emuladores (API 31 celular, API 34 celular, API 34 tablet) e
+  publicação.
