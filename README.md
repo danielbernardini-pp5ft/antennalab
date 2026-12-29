@@ -7,7 +7,7 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
 
 ## Estado
 
-- **Versão atual:** `0.3.2` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
+- **Versão atual:** `0.3.3` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
 - **Fase 1** concluída: [`docs/RELATORIO-FASE-1.md`](docs/RELATORIO-FASE-1.md)
 - **Fase 2** concluída: [`docs/RELATORIO-FASE-2.md`](docs/RELATORIO-FASE-2.md)
 - **Missão 0.2** (diagnóstico remoto completo, compatibilidade e guia do proprietário):
@@ -18,6 +18,8 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
   [`docs/RELATORIO-0.3.1.md`](docs/RELATORIO-0.3.1.md)
 - **Versão 0.3.2** (envio automático de diagnósticos sempre ligado e ferramenta para baixar relatórios):
   [`docs/RELATORIO-0.3.2.md`](docs/RELATORIO-0.3.2.md)
+- **Versão 0.3.3** (corrige envio duplicado no envio automático; validada no POCO F2 Pro com o simulador):
+  [`docs/RELATORIO-0.3.3.md`](docs/RELATORIO-0.3.3.md)
 
 O MINI60S físico não está disponível no desenvolvimento. Driver, protocolo e
 simulador são testados de forma automatizada; **isso não comprova o

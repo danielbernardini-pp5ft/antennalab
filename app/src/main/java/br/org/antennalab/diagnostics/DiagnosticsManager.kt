@@ -201,7 +201,10 @@ class DiagnosticsManager(
      * Envia relatórios pendentes que estejam no horário (política de novas tentativas).
      * [forceAll] ignora o horário e tenta todos os pendentes.
      * Retorna a quantidade enviada nesta chamada.
+     * Sincronizado: o Job periódico e o envio imediato podem rodar ao mesmo tempo;
+     * a serialização evita enviar o mesmo relatório duas vezes.
      */
+    @Synchronized
     fun uploadPending(forceAll: Boolean): UploadSummary {
         if (!uploader.isConfigured) {
             return UploadSummary(0, 0, "Serviço de diagnóstico não configurado neste build.")
@@ -253,6 +256,7 @@ class DiagnosticsManager(
      * Envia um relatório específico agora, sem esperar o horário da política de novas tentativas.
      * Usado quando o usuário confere a prévia e escolhe "Enviar agora".
      */
+    @Synchronized
     fun uploadReport(reportId: String, forceAll: Boolean = true): UploadSummary {
         if (!uploader.isConfigured) {
             return UploadSummary(0, 0, "Serviço de diagnóstico não configurado neste build.")
