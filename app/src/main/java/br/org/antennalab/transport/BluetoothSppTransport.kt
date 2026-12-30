@@ -38,9 +38,10 @@ interface SppSocket {
  * reconhecido mesmo quando o aparelho o envia sem quebra de linha.
  */
 class BluetoothSppTransport(
-    private val openSocket: () -> SppSocket,
-    private val connectTimeoutMs: Long = 8_000L,
+    private val openSockets: () -> List<SppSocket>,
+    private val connectTimeoutMs: Long = 15_000L,
 ) : Transport {
+
 
     private val queue = LinkedBlockingQueue<String>(QUEUE_CAPACITY)
     private val writeLock = Any()
@@ -63,14 +64,20 @@ class BluetoothSppTransport(
 
     override fun open(baudRate: Int) {
         if (isOpen) return
-        val s = try {
-            openSocket()
+        val candidates = try {
+            openSockets()
         } catch (exc: TransportException) {
             throw exc
         } catch (exc: Exception) {
             throw TransportException(getString("Falha ao preparar o Bluetooth: ", exc), exc)
         }
-        connectSocket(s)
+        if (candidates.isEmpty()) {
+            throw TransportException(
+                "Não foi possível preparar a conexão Bluetooth com este dispositivo pareado. " +
+                    "Confirme se o módulo está pareado e ligado e tente de novo.",
+            )
+        }
+        val s = connectFirst(candidates)
         socket = s
         readError = null
         readerFinished = false
@@ -81,7 +88,39 @@ class BluetoothSppTransport(
         thread.start()
     }
 
-    private fun connectSocket(s: SppSocket) {
+    /**
+     * Tenta cada socket em sequência (SPP seguro, SPP sem autenticação, canal RFCOMM 1)
+     * até um conectar. O tempo total é limitado por [connectTimeoutMs].
+     */
+    private fun connectFirst(candidates: List<SppSocket>): SppSocket {
+        val deadline = System.currentTimeMillis() + connectTimeoutMs
+        var lastFailure: Throwable? = null
+        var lastDetail = ""
+        for (candidate in candidates) {
+            val remaining = deadline - System.currentTimeMillis()
+            if (remaining <= 0) break
+            val outcome = tryConnect(candidate, remaining)
+            if (outcome == null) return candidate
+            lastFailure = outcome.first
+            lastDetail = outcome.second
+            closeQuietly(candidate)
+        }
+        if (lastFailure == null || System.currentTimeMillis() >= deadline) {
+            throw TransportException(
+                "Tempo esgotado ao conectar o Bluetooth ($connectTimeoutMs ms). Verifique se o analisador está " +
+                    "ligado, se o módulo Bluetooth está pareado com o Android, se o LCD mostra Waiting Link (PC Link) " +
+                    "e se o módulo não está conectado a outro celular ou computador (alguns módulos aceitam só uma " +
+                    "conexão por vez).",
+            )
+        }
+        throw TransportException(
+            "Não foi possível conectar pelo Bluetooth: ${describeConnectError(lastDetail)}",
+            lastFailure,
+        )
+    }
+
+    /** Retorna null se conectou; caso contrário, (exceção, detalhe) da falha. */
+    private fun tryConnect(s: SppSocket, timeoutMs: Long): Pair<Throwable, String>? {
         var failure: Throwable? = null
         val done = CountDownLatch(1)
         val thread = Thread({
@@ -95,26 +134,14 @@ class BluetoothSppTransport(
         }, "BluetoothSppTransport-connect").apply { isDaemon = true }
         thread.start()
         val finished = try {
-            done.await(connectTimeoutMs, TimeUnit.MILLISECONDS)
+            done.await(timeoutMs, TimeUnit.MILLISECONDS)
         } catch (_: InterruptedException) {
             false
         }
-        if (!finished) {
-            closeQuietly(s)
-            throw TransportException(
-                "Tempo esgotado ao conectar o Bluetooth ($connectTimeoutMs ms). Verifique se o analisador está " +
-                    "ligado, se o módulo Bluetooth está pareado com o Android e se o LCD mostra Waiting Link (PC Link).",
-            )
-        }
-        val error = failure
-        if (error != null) {
-            closeQuietly(s)
-            val detail = error.message ?: error.javaClass.simpleName
-            throw TransportException(
-                "Não foi possível conectar pelo Bluetooth: ${describeConnectError(detail)}",
-                error,
-            )
-        }
+        if (!finished) return Pair(TransportException("tempo esgotado"), "tempo esgotado")
+        val error = failure ?: return null
+        val detail = error.message ?: error.javaClass.simpleName
+        return Pair(error, detail)
     }
 
     private fun readLoop(s: SppSocket) {

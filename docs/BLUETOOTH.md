@@ -55,7 +55,19 @@ conexão.
 | "Não foi possível conectar pelo Bluetooth: o Android bloqueou o Bluetooth (detalhe: ... lacks permission ...)" | O Android bloqueou o acesso ao Bluetooth. Permita "dispositivos próximos" nas configurações do app (Android 12+) e use a versão mais recente (0.3.5 ou mais nova). |
 | "Não foi possível conectar pelo Bluetooth: ..." (outros) | O socket SPP foi recusado ou caiu. Confira se o módulo está ligado e pareado; se o pareamento pedia senha, o PIN habitual é 1234. |
 | "O equipamento não respondeu ao teste de protocolo do MINI60S/SARK100..." | O SPP conectou, mas o analisador não respondeu ao `imp`. Confirme o modo PC Link (Waiting Link), se o módulo está no UART do analisador e se o baud do módulo é 57.600. Se o dispositivo pareado for um fone ou outro aparelho, ele não responde ao protocolo. |
-| "Tempo esgotado ao conectar o Bluetooth" | O módulo não completou a conexão em 8 s. Confira se está ligado, no alcance e pareado. |
+| "Tempo esgotado ao conectar o Bluetooth (15000 ms)" | O módulo não completou a conexão em 15 s. Confira se está ligado, no alcance, pareado, em PC Link (Waiting Link) e se não está conectado a outro celular ou computador (alguns módulos aceitam só uma conexão por vez). |
+
+## Fallback de conexão (0.3.7)
+
+Alguns módulos SPP (HC-05/HC-06 antigos e clones) não respondem ao SDP ou
+recusam o socket seguro. Desde a 0.3.7, para cada dispositivo pareado o app
+tenta em sequência, até um conectar, com tempo total de 15 s:
+
+1. SPP seguro (UUID SPP padrão);
+2. SPP sem autenticação (`createInsecureRfcommSocketToServiceRecord`);
+3. canal RFCOMM 1 (`createRfcommSocket(1)`), quando disponível no aparelho.
+
+Se todos falharem, a mensagem mostra o detalhe técnico da última tentativa.
 
 ## Limites
 

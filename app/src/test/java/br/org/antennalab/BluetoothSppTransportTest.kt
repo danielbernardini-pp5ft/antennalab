@@ -87,7 +87,7 @@ class BluetoothSppTransportTest {
             } catch (_: Exception) {
             }
         }.apply { isDaemon = true }.start()
-        val transport = BluetoothSppTransport({ socket }, connectTimeoutMs = 1_000)
+        val transport = BluetoothSppTransport({ listOf(socket) }, connectTimeoutMs = 1_000)
         val analyzer = Sark100Analyzer(
             transport = transport,
             identifyTimeoutMs = 600,
@@ -109,7 +109,7 @@ class BluetoothSppTransportTest {
     @Test
     fun readLineReassemblesFragmentsAndEmitsPromptWithoutNewline() {
         val socket = FakeSppSocket()
-        val transport = BluetoothSppTransport({ socket }, connectTimeoutMs = 1_000)
+        val transport = BluetoothSppTransport({ listOf(socket) }, connectTimeoutMs = 1_000)
         try {
             transport.open(57_600)
             socket.send("1.4")
@@ -125,7 +125,7 @@ class BluetoothSppTransportTest {
     @Test
     fun readLineReturnsNullOnTimeoutAndThrowsWhenPeerCloses() {
         val socket = FakeSppSocket()
-        val transport = BluetoothSppTransport({ socket }, connectTimeoutMs = 1_000)
+        val transport = BluetoothSppTransport({ listOf(socket) }, connectTimeoutMs = 1_000)
         try {
             transport.open(57_600)
             assertNull(transport.readLine(150))
@@ -144,7 +144,7 @@ class BluetoothSppTransportTest {
     @Test
     fun connectFailureAndTimeoutAreReported() {
         val failing = FakeSppSocket().apply { connectFailure = IOException("recusado") }
-        val transport = BluetoothSppTransport({ failing }, connectTimeoutMs = 1_000)
+        val transport = BluetoothSppTransport({ listOf(failing) }, connectTimeoutMs = 1_000)
         try {
             transport.open(57_600)
             throw AssertionError("Deveria falhar quando o socket recusa a conexão.")
@@ -153,7 +153,7 @@ class BluetoothSppTransportTest {
             assertTrue(exc.message.orEmpty().contains("recusado"))
         }
         val slow = FakeSppSocket().apply { connectDelayMs = 5_000 }
-        val timeout = BluetoothSppTransport({ slow }, connectTimeoutMs = 100)
+        val timeout = BluetoothSppTransport({ listOf(slow) }, connectTimeoutMs = 100)
         try {
             timeout.open(57_600)
             throw AssertionError("Deveria falhar por tempo esgotado.")
@@ -168,7 +168,7 @@ class BluetoothSppTransportTest {
             connectFailure = IOException("read failed, socket might closed or timeout, read ret: -1")
         }
         try {
-            BluetoothSppTransport({ closed }, connectTimeoutMs = 1_000).open(57_600)
+            BluetoothSppTransport({ listOf(closed) }, connectTimeoutMs = 1_000).open(57_600)
             throw AssertionError("Deveria falhar com read failed.")
         } catch (exc: TransportException) {
             val message = exc.message.orEmpty()
@@ -182,12 +182,38 @@ class BluetoothSppTransportTest {
             )
         }
         try {
-            BluetoothSppTransport({ denied }, connectTimeoutMs = 1_000).open(57_600)
+            BluetoothSppTransport({ listOf(denied) }, connectTimeoutMs = 1_000).open(57_600)
             throw AssertionError("Deveria falhar com falta de permissão.")
         } catch (exc: TransportException) {
             val message = exc.message.orEmpty()
             assertTrue(message, message.contains("bloqueou o Bluetooth"))
             assertTrue(message, message.contains("lacks permission"))
+        }
+    }
+
+    @Test
+    fun connectFallsBackToNextSocketMethod() {
+        val first = FakeSppSocket().apply {
+            connectFailure = IOException("read failed, socket might closed or timeout, read ret: -1")
+        }
+        val second = FakeSppSocket()
+        val transport = BluetoothSppTransport({ listOf(first, second) }, connectTimeoutMs = 2_000)
+        try {
+            transport.open(57_600)
+            assertTrue(transport.isOpen)
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun emptySocketListIsReported() {
+        val transport = BluetoothSppTransport({ emptyList() }, connectTimeoutMs = 1_000)
+        try {
+            transport.open(57_600)
+            throw AssertionError("Deveria falhar sem métodos de socket.")
+        } catch (exc: TransportException) {
+            assertTrue(exc.message.orEmpty().contains("dispositivo pareado"))
         }
     }
 }

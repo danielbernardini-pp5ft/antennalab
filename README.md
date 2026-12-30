@@ -7,7 +7,7 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
 
 ## Estado
 
-- **Versão atual:** `0.3.6` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
+- **Versão atual:** `0.3.7` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
 - **Fase 1** concluída: [`docs/RELATORIO-FASE-1.md`](docs/RELATORIO-FASE-1.md)
 - **Fase 2** concluída: [`docs/RELATORIO-FASE-2.md`](docs/RELATORIO-FASE-2.md)
 - **Missão 0.2** (diagnóstico remoto completo, compatibilidade e guia do proprietário):
@@ -26,6 +26,8 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
   [`docs/RELATORIO-0.3.5.md`](docs/RELATORIO-0.3.5.md)
 - **Versão 0.3.6** (correções dos relatórios de erro e conexão Bluetooth na tela Conexão):
   [`docs/RELATORIO-0.3.6.md`](docs/RELATORIO-0.3.6.md)
+- **Versão 0.3.7** (fallback de conexão Bluetooth SPP e tempo limite de 15 s):
+  [`docs/RELATORIO-0.3.7.md`](docs/RELATORIO-0.3.7.md)
 
 O MINI60S físico não está disponível no desenvolvimento. Driver, protocolo e
 simulador são testados de forma automatizada; **isso não comprova o

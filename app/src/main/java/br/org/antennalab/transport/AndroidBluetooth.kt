@@ -26,7 +26,7 @@ object AndroidBluetooth {
     /** UUID padrão do Serial Port Profile (SPP). */
     val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
 
-    private const val CONNECT_TIMEOUT_MS = 8_000L
+    private const val CONNECT_TIMEOUT_MS = 15_000L
 
     fun adapter(context: Context): BluetoothAdapter? =
         try {
@@ -85,47 +85,66 @@ object AndroidBluetooth {
      */
     fun transportFor(device: BluetoothDevice): BluetoothSppTransport =
         BluetoothSppTransport(
-            openSocket = {
-                try {
-                    val socket: BluetoothSocket = device.createRfcommSocketToServiceRecord(SPP_UUID)
-                    object : SppSocket {
-                        override fun connect() {
-                            try {
-                                socket.connect()
-                            } catch (exc: Exception) {
-                                try {
-                                    socket.close()
-                                } catch (_: Exception) {
-                                }
-                                throw exc
-                            }
-                        }
-
-                        override fun close() {
-                            try {
-                                socket.close()
-                            } catch (_: Exception) {
-                            }
-                        }
-
-                        override val input: InputStream get() = socket.inputStream
-                        override val output: OutputStream get() = socket.outputStream
+            openSockets = {
+                val sockets = ArrayList<SppSocket>()
+                fun add(create: () -> BluetoothSocket) {
+                    val socket = try {
+                        create()
+                    } catch (exc: SecurityException) {
+                        throw TransportException(
+                            "Permissão Bluetooth negada. Permita o acesso a dispositivos próximos para o AntennaLab " +
+                                "nas configurações do Android.",
+                            exc,
+                        )
+                    } catch (_: Exception) {
+                        return
                     }
-                } catch (exc: SecurityException) {
-                    throw TransportException(
-                        "Permissão Bluetooth negada. Permita o acesso a dispositivos próximos para o AntennaLab " +
-                            "nas configurações do Android.",
-                        exc,
-                    )
-                } catch (exc: Exception) {
-                    throw TransportException(
-                        "Não foi possível preparar a conexão Bluetooth: ${exc.message ?: exc.javaClass.simpleName}",
-                        exc,
-                    )
+                    sockets += wrapSocket(socket)
                 }
+                // 1) SPP seguro (UUID padrão). 2) SPP sem autenticação: ajuda em módulos pareados sem PIN.
+                // 3) Canal RFCOMM 1: módulos SPP clones antigos (HC-05/HC-06) que não respondem ao SDP.
+                add { device.createRfcommSocketToServiceRecord(SPP_UUID) }
+                add { device.createInsecureRfcommSocketToServiceRecord(SPP_UUID) }
+                add { rfcommChannelOne(device) ?: throw IllegalStateException("canal RFCOMM 1 indisponível") }
+                sockets
             },
             connectTimeoutMs = CONNECT_TIMEOUT_MS,
         )
+
+    private fun wrapSocket(socket: BluetoothSocket): SppSocket = object : SppSocket {
+        override fun connect() {
+            try {
+                socket.connect()
+            } catch (exc: Exception) {
+                try {
+                    socket.close()
+                } catch (_: Exception) {
+                }
+                throw exc
+            }
+        }
+
+        override fun close() {
+            try {
+                socket.close()
+            } catch (_: Exception) {
+            }
+        }
+
+        override val input: InputStream get() = socket.inputStream
+        override val output: OutputStream get() = socket.outputStream
+    }
+
+    /**
+     * Fallback para módulos SPP sem SDP. O método não faz parte do SDK público; se não existir
+     * ou for bloqueado no aparelho, retorna null e o fallback é ignorado.
+     */
+    private fun rfcommChannelOne(device: BluetoothDevice): BluetoothSocket? = try {
+        val method = device.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType)
+        method.invoke(device, 1) as? BluetoothSocket
+    } catch (_: Throwable) {
+        null
+    }
 
     /** Dados técnicos do transporte Bluetooth para o relatório de diagnóstico (sem MAC e sem nome). */
     fun diagnosticsSnapshot(): Map<String, String> = linkedMapOf(
@@ -133,7 +152,8 @@ object AndroidBluetooth {
         "perfil_spp" to SPP_UUID.toString(),
         "pareado" to "sim (lista de dispositivos pareados do Android)",
         "baud_modulo" to "57600 8N1 no UART do módulo; o SPP não usa baud",
-        "timeouts_ms" to "conexão 8000, identificação 1500, comando 3000, ponto 4000",
+        "timeouts_ms" to "conexão 15000 (total das tentativas), identificação 1500, comando 3000, ponto 4000",
+        "metodos" to "SPP seguro, SPP sem autenticação, canal RFCOMM 1 (quando disponível)",
         "endereco_mac" to "não coletado",
     )
 }
