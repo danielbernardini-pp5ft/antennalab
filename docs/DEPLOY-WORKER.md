@@ -4,7 +4,7 @@ O Worker (`infra/diagnostics-relay`) recebe os relatórios do AntennaLab em
 `POST /v1/reports`, valida os dados, aplica filtro de privacidade e limite de
 taxa, e cria ou comenta uma issue no GitHub usando o GitHub App.
 
-## Instância de produção (29/12/2026)
+## Instância de produção (29/12/2026; atualizada em 30/12/2026)
 
 - Endpoint: `https://antennalab-diagnostics.antennalab.workers.dev/v1/reports`
 - Saúde: `https://antennalab-diagnostics.antennalab.workers.dev/health`
@@ -12,6 +12,7 @@ taxa, e cria ou comenta uma issue no GitHub usando o GitHub App.
 - GitHub App `antennalab-diagnostics`: App ID `6454314`, instalação `199117950` no repositório `danielbernardini-pp5ft/antennalab`
 - Limite de taxa em KV: namespace `ANTENNALAB_RATE_LIMIT`, binding `RATE_LIMIT_KV`
 - Segredo `GITHUB_APP_PRIVATE_KEY` configurado no Worker; variable `DIAGNOSTICS_URL` definida no repositório
+- Atualização de 30/12/2026: aceita as categorias `bluetooth_connect` e `bluetooth_permission` (versão `6bcce797-14e0-4181-afa4-27b55411d733`; `node --test` com 22 testes passando). Antes, o app 0.3.4 recebeu HTTP 400 "category desconhecida"
 - Teste de fumaça: `/health` com `configured: true`; o POST de teste criou uma issue e o reenvio foi tratado como duplicado
 
 Os passos abaixo reinstalam ou alteram o Worker.

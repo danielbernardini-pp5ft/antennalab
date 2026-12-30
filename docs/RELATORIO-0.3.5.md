@@ -66,12 +66,36 @@ Também nesta versão:
 ## 4. Testes da 0.3.5
 
 - `./gradlew test :app:compileDebugAndroidTestKotlin`: BUILD SUCCESSFUL (local).
-- Worker (`node --test`): 22 testes, 22 passando.
-- CI e emuladores (API 31 celular, API 34 celular, API 34 tablet): a preencher.
-- Teste no POCO F2 Pro (0.3.5): a preencher (repetir a atualização automática
-  pelo app 0.3.4 → 0.3.5 e o teste Bluetooth com os dispositivos pareados,
-  confirmando que a falha de permissão sumiu).
-- Release: a preencher.
+- Worker (`node --test`): 22 testes, 22 passando; deploy em 30/12/2026
+  (`6bcce797-14e0-4181-afa4-27b55411d733`; `/health` com `configured: true`).
+- CI (`52650050315`) e Testes instrumentados (`52650050232`, API 31 celular,
+  API 34 celular, API 34 tablet): sucesso. Release assinada (run
+  `52765142232`): todos os 6 jobs com sucesso.
+- Teste no POCO F2 Pro (0.3.4 → 0.3.5 pelo app): a tela Atualização mostrou
+  "Versão instalada: 0.3.4 (código 7)"; "Verificar atualizações agora" mostrou
+  "Atualização disponível: versão 0.3.5 (código 8)", tamanho 4,55 MB, SHA-256
+  `7e5041c5...`, publicada em 2026-12-30T14:06:41Z; "Baixar e instalar
+  atualização" abriu "Quer atualizar esse app?". Na primeira tentativa o Google
+  Play Protect mostrou "Este app ainda não foi analisado pelo Play Protect" e a
+  instalação falhou ("O app não foi instalado", status 3; no log,
+  `VerifyApps AdvancedProtection: ALLOW`). Na segunda tentativa o instalador
+  passou direto pela verificação Xiaomi ("Passou nos testes de segurança",
+  "Nenhum risco detectado") e instalou a 0.3.5 (código 8), com dados
+  preservados. O app abriu com "Versão 0.3.5 (código 8)".
+- Teste Bluetooth na 0.3.5: a tela mostrou "Bluetooth ligado." e os 2 pareados
+  (W600_3AFB, E03_872B). "Testar conexão Bluetooth com o analizador" mostrou
+  "Nenhum dispositivo Bluetooth pareado respondeu ao teste de protocolo do
+  MINI60S/SARK100. Resultados: W600_3AFB: Não foi possível conectar pelo
+  Bluetooth: read failed, socket might closed or timeout, read ret: -1... |
+  E03_872B: ... read failed...". Não aparece mais o erro de permissão: o socket
+  SPP tenta conectar de verdade; os dois dispositivos pareados não são o
+  analisador. O relatório automático foi aceito pelo Worker e criou a issue #10
+  (categoria `bluetooth_connect`, v0.3.5), fechada como teste.
+- Simulador na 0.3.5: "Conectar simulador (sem hardware)" mostraram "Conectado:
+  MINI60S/SARK100 (PC Link). Banner do aparelho: SARK SWR Analyzer V05. ...
+  Modo: SIMULAÇÃO — os dados NÃO vêm do equipamento físico."
+- Issues #7 e #8 (0.3.4) e #9 (falha de DNS da 0.3.3, sem conectividade) foram
+  fechadas como teste; nenhuma issue aberta.
 
 ## 5. Limitações
 
@@ -83,4 +107,19 @@ Também nesta versão:
 
 ## 6. Release
 
-A preencher após a publicação da tag `v0.3.5`.
+- Tag: `v0.3.5` (commit `f7929fd`), run 8 (`52765142232`), publicada em
+  2026-12-30T14:06:41Z.
+- URL: https://github.com/danielbernardini-pp5ft/antennalab/releases/tag/v0.3.5
+- APK: `antennalab-0.3.5.apk`, 4.775.709 bytes, SHA-256
+  `7e5041c5d67512e7cd17a89f7cba0439b8fe83f7eb25b064494d2909b6c2dde7`.
+- `update.json`: versionCode 8, versionName 0.3.5.
+- Assinatura: mesma chave (`9c1230c2...`).
+- Permissões Bluetooth no APK: `BLUETOOTH`, `BLUETOOTH_ADMIN` e
+  `BLUETOOTH_CONNECT`, sem `maxSdkVersion`.
+- Release conferida em `C:\Users\Daniel\Documents\AntennaLab-secrets\release-0.3.5\`.
+
+## 7. Próximos passos
+
+- Testar com um MINI60S que tenha o módulo Bluetooth físico (parear no Android
+  com o PIN habitual 1234, colocar o analisador em PC Link e usar Testar conexão
+  Bluetooth com o analizador).

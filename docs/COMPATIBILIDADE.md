@@ -24,6 +24,7 @@ celulares/tablets físicos nem com o MINI60S físico.
 | API 31 (Android 12) | Emulador (CI, KVM) | Pixel 5 (celular) | 11 instrumentados (simulador, acessibilidade, compatibilidade, assistentes) | Passou na GitHub Actions |
 | API 34 (Android 14) | Emulador (CI, KVM) | Pixel 5 (celular) | 11 instrumentados (simulador, acessibilidade, rotação, diagnóstico, assinatura, assistentes) | Passou após corrigir a permissão `ACCESS_NETWORK_STATE` |
 | API 34 (Android 14) | Emulador (CI, KVM) | Pixel C (tablet) | 11 instrumentados | Passou na GitHub Actions |
+| Android 12 (API 31) | POCO F2 Pro (real, MIUI 13) | Celular | Simulador (0.3.5), tela Bluetooth com 2 dispositivos pareados, permissão de dispositivos próximos, atualização automática pelo app (0.3.3 → 0.3.4 e 0.3.4 → 0.3.5) | Passou com ressalvas: o Play Protect apareceu na 1ª tentativa de atualização e ela falhou ("O app não foi instalado"); a 2ª tentativa passou pela verificação Xiaomi e instalou. O teste Bluetooth com os pareados (que não são o analisador) falhou na conexão (`read failed, socket might closed or timeout`) sem erro de permissão |
 
 Na primeira execução em API 34, os dois emuladores falharam porque o JobScheduler com
 rede exige `ACCESS_NETWORK_STATE` no Android 14 e o app fechava na abertura. A
@@ -49,12 +50,12 @@ tela de conexão Bluetooth (textos e caminho de Bluetooth indisponível no emula
 | Dispositivo USB desconhecido (VID/PID fora da lista) | Relatado no diagnóstico com VID/PID/interfaces; falta teste físico |
 | Falha de inicialização serial (driver/porta) | Classificada como `serial_error`; falta teste físico |
 | Varredura real no MINI60S (tempo, PC Link, respostas) | Pendente — hardware indisponível |
-| Conexão Bluetooth com o MINI60S (módulo SPP opcional) | Transporte SPP e protocolo testados com socket falso (JVM) e tela no emulador; falta teste com módulo Bluetooth físico |
-| Pareamento Bluetooth (PIN 1234) e permissão `BLUETOOTH_CONNECT` concedida/negada em aparelho real | Fluxo implementado; falta teste físico com o módulo |
+| Conexão Bluetooth com o MINI60S (módulo SPP opcional) | Transporte SPP e protocolo testados com socket falso (JVM), tela no emulador e socket real no POCO F2 Pro com 2 dispositivos pareados que não são o analisador (a conexão tenta conectar e falha com `read failed, socket might closed or timeout`); falta teste com módulo Bluetooth físico |
+| Pareamento Bluetooth (PIN 1234) e permissão `BLUETOOTH_CONNECT` concedida/negada em aparelho real | Permissão pedida e concedida no Android 12 (POCO F2 Pro); falha da permissão legada `BLUETOOTH` no socket SPP corrigida na 0.3.5; falta teste físico com o módulo |
 | Calibração real do MINI60S (menu do aparelho) e conferência com carga de 50 Ω real | Pendente — hardware indisponível; o assistente apenas orienta e avalia o ponto medido |
 | Assistentes com leitor de tela TalkBack em aparelho real | Pendente — revisão manual |
 | TalkBack ligado por uma pessoa em aparelho real | Pendente — revisão manual |
-| Instalação do APK release sobre versão anterior e preservação de dados | Mecanismo oficial do Android com verificação de assinatura; falta teste real de atualização |
+| Instalação do APK release sobre versão anterior e preservação de dados | Testado no POCO F2 Pro pelo app: 0.3.3 → 0.3.4 e 0.3.4 → 0.3.5, com dados preservados. O Google Play Protect pode aparecer ("Este app ainda não foi analisado") e a 1ª tentativa pode falhar; a 2ª tentativa instalou após a verificação Xiaomi |
 | Fontes e tamanhos de tela extremos (fonte grande, tablet pequeno) | Layout usa dp/sp e rolagem; falta revisão visual real |
 
 ## Como o app lida com diferenças de aparelho
