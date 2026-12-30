@@ -45,7 +45,7 @@ ainda mostra a prévia antes de enviar).
 | Permissão | Motivo |
 | --- | --- |
 | `INTERNET` | diagnóstico, atualização e verificação de versão por HTTPS |
-| `BLUETOOTH` e `BLUETOOTH_ADMIN` (até Android 11) | listar e conectar aos dispositivos Bluetooth já pareados (módulo Bluetooth opcional do MINI60S) |
+| `BLUETOOTH` e `BLUETOOTH_ADMIN` (todas as versões; no Android 12+ são normais, concedidas na instalação) | listar e conectar aos dispositivos Bluetooth já pareados (módulo Bluetooth opcional do MINI60S); alguns aparelhos Android 12+ ainda exigem `BLUETOOTH` no serviço Bluetooth para abrir o socket SPP (corrigido na 0.3.5) |
 | `BLUETOOTH_CONNECT` (Android 12+) | permissão de runtime pedida somente na tela de teste de conexão Bluetooth, para acessar dispositivos próximos |
 | `ACCESS_NETWORK_STATE` | exigida pelo Android 14 para agendar tarefas que esperam rede (JobScheduler) |
 | `REQUEST_INSTALL_PACKAGES` | abrir o instalador do Android para atualizações baixadas pelo app |

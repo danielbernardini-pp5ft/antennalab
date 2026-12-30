@@ -47,7 +47,8 @@ test("validateReport rejeita esquema, categoria e campos inválidos", () => {
 
 test("validateReport aceita todas as categorias emitidas pelo app", () => {
   const categories = [
-    "crash", "usb_connect", "usb_permission", "usb_open", "device_not_recognized",
+    "crash", "usb_connect", "usb_permission", "usb_open", "bluetooth_connect", "bluetooth_permission",
+    "device_not_recognized",
     "serial_error", "protocol_timeout", "protocol_response", "scan_error",
     "calculation_error", "update_error", "export_error", "diagnostics_upload",
     "history_error", "manual_report",

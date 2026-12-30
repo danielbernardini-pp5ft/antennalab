@@ -13,7 +13,7 @@ celulares/tablets físicos nem com o MINI60S físico.
 | Tipos suportados | celular e tablet, retrato e paisagem |
 | USB | USB Host (OTG) opcional (`uses-feature required="false"`) |
 | Chips seriais | FTDI, CH340, CP210x, PL2303, CDC-ACM (`usb-serial-for-android` 3.8.1) |
-| Bluetooth | Bluetooth clássico SPP opcional (`uses-feature required="false"`); `BLUETOOTH`/`BLUETOOTH_ADMIN` até Android 11 e `BLUETOOTH_CONNECT` no Android 12+ |
+| Bluetooth | Bluetooth clássico SPP opcional (`uses-feature required="false"`); `BLUETOOTH`/`BLUETOOTH_ADMIN` em todas as versões (normais) e `BLUETOOTH_CONNECT` no Android 12+ (runtime) |
 | Layout | largura máxima de 720 dp centralizada; rolagem vertical; rotação mantém a atividade (configChanges) |
 | Acessibilidade | rótulos em controles, alvos ≥ 48 dp, cabeçalhos, região "live" para estado, textos para TalkBack |
 

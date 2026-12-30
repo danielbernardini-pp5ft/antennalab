@@ -15,6 +15,8 @@ const CATEGORIES = new Set([
   "usb_connect",
   "usb_permission",
   "usb_open",
+  "bluetooth_connect",
+  "bluetooth_permission",
   "device_not_recognized",
   "serial_error",
   "protocol_timeout",

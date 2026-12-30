@@ -98,6 +98,12 @@ class DiagnosticsTest {
             DiagnosticsCategory.classifyConnectError("Permissão Bluetooth negada. Permita o acesso a dispositivos próximos."),
         )
         assertEquals(
+            DiagnosticsCategory.BLUETOOTH_PERMISSION,
+            DiagnosticsCategory.classifyConnectError(
+                "Não foi possível conectar pelo Bluetooth: UID 10037 / PID 1 lacks permission android.permission.BLUETOOTH.",
+            ),
+        )
+        assertEquals(
             DiagnosticsCategory.BLUETOOTH_CONNECT,
             DiagnosticsCategory.classifyConnectError("Não foi possível conectar pelo Bluetooth: recusado"),
         )

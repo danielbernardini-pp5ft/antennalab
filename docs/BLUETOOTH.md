@@ -44,7 +44,7 @@ de conexão, passo 2.
 | "Permissão de Bluetooth negada" | Permita "dispositivos próximos" nas configurações do app (Android 12+). |
 | "Bluetooth desligado" | Ligue o Bluetooth e teste de novo. |
 | "Nenhum dispositivo Bluetooth pareado" | Pareie o módulo no Bluetooth do Android primeiro. |
-| "Não foi possível conectar pelo Bluetooth: ..." | O socket SPP foi recusado ou caiu. Confira se o módulo está ligado e pareado; se o pareamento pedia senha, o PIN habitual é 1234. |
+| "Não foi possível conectar pelo Bluetooth: ..." | O socket SPP foi recusado ou caiu. Confira se o módulo está ligado e pareado; se o pareamento pedia senha, o PIN habitual é 1234. Se a mensagem citar `lacks permission android.permission.BLUETOOTH`, atualize para a 0.3.5 ou mais nova (a 0.3.4 limitava a permissão legada ao Android 11). |
 | "O equipamento não respondeu ao teste de protocolo do MINI60S/SARK100..." | O SPP conectou, mas o analisador não respondeu ao `imp`. Confirme o modo PC Link (Waiting Link), se o módulo está no UART do analisador e se o baud do módulo é 57.600. Se o dispositivo pareado for um fone ou outro aparelho, ele não responde ao protocolo. |
 | "Tempo esgotado ao conectar o Bluetooth" | O módulo não completou a conexão em 8 s. Confira se está ligado, no alcance e pareado. |
 
@@ -62,3 +62,8 @@ de conexão, passo 2.
   de qualquer texto.
 - O aplicativo não pareia nem altera configurações do Bluetooth; isso é feito no
   Android.
+- A partir da 0.3.5, `BLUETOOTH` e `BLUETOOTH_ADMIN` são declaradas em todas as
+  versões (no Android 12+ são permissões normais, concedidas na instalação, e não
+  pedem confirmação). Isso é necessário porque alguns aparelhos Android 12+ ainda
+  exigem `BLUETOOTH` no serviço Bluetooth para abrir o socket SPP; a permissão de
+  runtime continua sendo `BLUETOOTH_CONNECT`.
