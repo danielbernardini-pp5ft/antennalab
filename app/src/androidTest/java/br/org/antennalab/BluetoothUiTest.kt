@@ -60,8 +60,8 @@ class BluetoothUiTest {
     @Test
     fun telaDeConexaoMostraASecaoDeConexaoBluetooth() {
         ActivityScenario.launch(ConnectionActivity::class.java).use {
-            waitForText("Conexão Bluetooth com o analizador")
-            waitForText("Atualizar dispositivos Bluetooth pareados")
+            onView(withText("Conexão Bluetooth com o analizador (módulo opcional)")).perform(scrollTo())
+            onView(withText("Atualizar dispositivos Bluetooth pareados")).perform(scrollTo())
             val states = listOf(
                 "Bluetooth não disponível",
                 "Bluetooth ligado",
