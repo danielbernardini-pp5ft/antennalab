@@ -92,6 +92,60 @@ class DiagnosticsTest {
     }
 
     @Test
+    fun classifiesBluetoothErrorsAndRedactsMacAddress() {
+        assertEquals(
+            DiagnosticsCategory.BLUETOOTH_PERMISSION,
+            DiagnosticsCategory.classifyConnectError("Permissão Bluetooth negada. Permita o acesso a dispositivos próximos."),
+        )
+        assertEquals(
+            DiagnosticsCategory.BLUETOOTH_CONNECT,
+            DiagnosticsCategory.classifyConnectError("Não foi possível conectar pelo Bluetooth: recusado"),
+        )
+        assertEquals(
+            DiagnosticsCategory.BLUETOOTH_CONNECT,
+            DiagnosticsCategory.classifyConnectError("Tempo esgotado ao conectar o Bluetooth (8000 ms)."),
+        )
+        assertEquals(
+            DiagnosticsCategory.DEVICE_NOT_RECOGNIZED,
+            DiagnosticsCategory.classifyConnectError("O equipamento não respondeu ao teste de protocolo do MINI60S/SARK100."),
+        )
+        assertEquals(
+            DiagnosticsCategory.SERIAL_ERROR,
+            DiagnosticsCategory.classifyScanError("Falha ao ler do Bluetooth: erro"),
+        )
+        val clean = PrivacyFilter.sanitize("Módulo AA:BB:CC:DD:EE:FF sem resposta")
+        assertFalse(clean.contains("AA:BB:CC"))
+        assertTrue(clean.contains("<mac>"))
+    }
+
+    @Test
+    fun previewUsesBluetoothLabelForBluetoothTransport() {
+        val base = DiagnosticReport(
+            id = "r-2",
+            createdAtMs = 1_700_000_000_000,
+            category = "bluetooth_connect",
+            module = "transport.bluetooth",
+            description = "Teste Bluetooth.",
+            simulated = false,
+            appVersionName = "0.3.4",
+            appVersionCode = 7,
+            buildDate = "2026-12-29T00:00:00Z",
+            androidVersion = "Android 12 (API 31)",
+            deviceModel = "Xiaomi lmi",
+            usb = mapOf("transporte" to "Bluetooth (SPP/RFCOMM)", "perfil_spp" to "00001101-0000-1000-8000-00805F9B34FB"),
+            protocol = emptyList(),
+            steps = emptyList(),
+            stackTrace = "",
+            fingerprint = "b".repeat(64),
+        )
+        val text = ReportFormat.preview(base)
+        assertTrue(text.contains("Bluetooth: transporte=Bluetooth (SPP/RFCOMM)"))
+        assertFalse(text.contains("USB: "))
+        val usbText = ReportFormat.preview(base.copy(usb = mapOf("vid" to "0403", "pid" to "6001")))
+        assertTrue(usbText.contains("USB: vid=0403; pid=6001"))
+    }
+
+    @Test
     fun classifiesScanErrorsByMessage() {
         assertEquals(DiagnosticsCategory.PROTOCOL_TIMEOUT, DiagnosticsCategory.classifyScanError("Tempo esgotado esperando dados da varredura."))
         assertEquals(DiagnosticsCategory.PROTOCOL_RESPONSE, DiagnosticsCategory.classifyScanError("Resposta inesperada do aparelho: linha"))

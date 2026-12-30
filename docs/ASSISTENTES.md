@@ -25,6 +25,9 @@ conexão para testar o aplicativo sem o aparelho físico.
 2. **Conecte o cabo ao celular ou tablet.** Adaptador OTG (+ cabo USB do
    MINI60S). A tela informa se o aparelho declara suporte a USB Host (OTG) e
    quais conversores seriais são aceitos (FTDI, CH340, CP210x, PL2303, CDC-ACM).
+   Também oferece **Teste de conexão Bluetooth com o analizador** para quem tem
+   MINI60S com módulo Bluetooth opcional (pareamento no Android e PC Link
+   continuam manuais; veja `docs/BLUETOOTH.md`).
 3. **Escolha o dispositivo e permita o acesso USB.** Lista os dispositivos USB
    encontrados com o botão `Conectar: <descrição>`, solicita a permissão do
    Android e mostra a orientação específica se algo falhar. Se não houver

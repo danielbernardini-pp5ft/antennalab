@@ -52,6 +52,18 @@ class AssistantUnitTest {
         val response = ConnectionAssistant.tipFor(DiagnosticsCategory.PROTOCOL_RESPONSE, "Resposta inesperada")
         assertTrue(response.contains("diagnóstico", ignoreCase = true))
 
+        val btPermission = ConnectionAssistant.tipFor(
+            DiagnosticsCategory.BLUETOOTH_PERMISSION,
+            "Permissão Bluetooth negada.",
+        )
+        assertTrue(btPermission.contains("dispositivos próximos", ignoreCase = true))
+        val bluetooth = ConnectionAssistant.tipFor(
+            DiagnosticsCategory.BLUETOOTH_CONNECT,
+            "Falha ao conectar pelo Bluetooth.",
+        )
+        assertTrue(bluetooth.contains("1234"))
+        assertTrue(bluetooth.contains("pareado", ignoreCase = true))
+
         val other = ConnectionAssistant.tipFor("usb_connect", "falha qualquer")
         assertTrue(other.contains("OTG"))
         assertTrue(ConnectionAssistant.title(ConnectionStep.CONCLUIDO).contains("Conexão concluída"))

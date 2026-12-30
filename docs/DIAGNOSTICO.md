@@ -35,7 +35,7 @@ GitHub Issues (danielbernardini-pp5ft/antennalab) → análise pelo mantenedor/B
 
 - Identificador único do relatório e fingerprint (SHA-256 de categoria + módulo + descrição + pilha).
 - Categoria, módulo, descrição, se a execução foi **simulação** ou equipamento físico.
-  Categorias: `crash`, `usb_connect`, `usb_permission`, `usb_open`, `device_not_recognized`,
+  Categorias: `crash`, `usb_connect`, `usb_permission`, `usb_open`, `bluetooth_connect`, `bluetooth_permission`, `device_not_recognized`,
   `serial_error`, `protocol_timeout`, `protocol_response`, `scan_error`, `calculation_error`,
   `update_error`, `export_error`, `diagnostics_upload`, `history_error`, `manual_report`.
 - Versão do AntennaLab, código de versão e data de compilação.

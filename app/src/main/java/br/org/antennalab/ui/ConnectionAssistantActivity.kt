@@ -206,6 +206,9 @@ class ConnectionAssistantActivity : AppCompatActivity() {
             step = ConnectionStep.SELECIONAR_DISPOSITIVO
             render()
         }
+        screen.addButton("Teste de conexão Bluetooth com o analizador") {
+            startActivity(Intent(this, BluetoothTestActivity::class.java))
+        }
         screen.addButton("Voltar ao passo anterior") {
             step = ConnectionStep.PREPARAR_APARELHO
             render()
@@ -317,11 +320,17 @@ class ConnectionAssistantActivity : AppCompatActivity() {
                 append("USB: VID ${UsbSerialTransport.hex(vid)}, PID ${UsbSerialTransport.hex(pid)}.\n")
                 append("Chip serial: ${info.usbChip ?: "desconhecido"}.\n")
             }
-            append(if (controller.isSimulated) {
-                "Modo: SIMULAÇÃO — os dados NÃO vêm do equipamento físico."
-            } else {
-                "Modo: equipamento físico (USB)."
-            })
+            if (!info.bluetoothName.isNullOrBlank()) {
+                append("Bluetooth: ${info.bluetoothName} (perfil SPP).\n")
+            }
+            append(
+                when {
+                    controller.isSimulated ->
+                        "Modo: SIMULAÇÃO — os dados NÃO vêm do equipamento físico."
+                    controller.isBluetooth -> "Modo: equipamento físico (Bluetooth)."
+                    else -> "Modo: equipamento físico (USB)."
+                },
+            )
         }
         screen.addText(text, focusable = true, liveRegion = true)
         screen.addButton("Continuar") {

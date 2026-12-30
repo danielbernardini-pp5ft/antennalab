@@ -55,6 +55,8 @@ data class DeviceInfo(
     val usbVid: Int? = null,
     val usbPid: Int? = null,
     val usbChip: String? = null,
+    /** Nome do dispositivo Bluetooth pareado, quando a conexão é feita por SPP. */
+    val bluetoothName: String? = null,
     val identified: Boolean = false,
     val simulated: Boolean = false,
 )

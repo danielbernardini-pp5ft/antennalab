@@ -13,6 +13,7 @@ celulares/tablets físicos nem com o MINI60S físico.
 | Tipos suportados | celular e tablet, retrato e paisagem |
 | USB | USB Host (OTG) opcional (`uses-feature required="false"`) |
 | Chips seriais | FTDI, CH340, CP210x, PL2303, CDC-ACM (`usb-serial-for-android` 3.8.1) |
+| Bluetooth | Bluetooth clássico SPP opcional (`uses-feature required="false"`); `BLUETOOTH`/`BLUETOOTH_ADMIN` até Android 11 e `BLUETOOTH_CONNECT` no Android 12+ |
 | Layout | largura máxima de 720 dp centralizada; rolagem vertical; rotação mantém a atividade (configChanges) |
 | Acessibilidade | rótulos em controles, alvos ≥ 48 dp, cabeçalhos, região "live" para estado, textos para TalkBack |
 
@@ -20,9 +21,9 @@ celulares/tablets físicos nem com o MINI60S físico.
 
 | Versão Android | Dispositivo/emulador | Perfil | Testes | Resultado |
 | --- | --- | --- | --- | --- |
-| API 31 (Android 12) | Emulador (CI, KVM) | Pixel 5 (celular) | 10 instrumentados (simulador, acessibilidade, compatibilidade, assistentes) | Passou na GitHub Actions |
-| API 34 (Android 14) | Emulador (CI, KVM) | Pixel 5 (celular) | 10 instrumentados (simulador, acessibilidade, rotação, diagnóstico, assinatura, assistentes) | Passou após corrigir a permissão `ACCESS_NETWORK_STATE` |
-| API 34 (Android 14) | Emulador (CI, KVM) | Pixel C (tablet) | 10 instrumentados | Passou na GitHub Actions |
+| API 31 (Android 12) | Emulador (CI, KVM) | Pixel 5 (celular) | 11 instrumentados (simulador, acessibilidade, compatibilidade, assistentes) | Passou na GitHub Actions |
+| API 34 (Android 14) | Emulador (CI, KVM) | Pixel 5 (celular) | 11 instrumentados (simulador, acessibilidade, rotação, diagnóstico, assinatura, assistentes) | Passou após corrigir a permissão `ACCESS_NETWORK_STATE` |
+| API 34 (Android 14) | Emulador (CI, KVM) | Pixel C (tablet) | 11 instrumentados | Passou na GitHub Actions |
 
 Na primeira execução em API 34, os dois emuladores falharam porque o JobScheduler com
 rede exige `ACCESS_NETWORK_STATE` no Android 14 e o app fechava na abertura. A
@@ -32,8 +33,9 @@ Testes instrumentados cobrem: fluxo completo do simulador pela interface,
 rótulos/altura dos controles nas 12 telas, rotação com campo preenchido,
 identificação do aparelho Android/ABI/USB Host no relatório, prévia e exclusão de
 relatórios, verificação de assinatura do próprio APK, fila local persistente,
-assistente de conexão (passos e simulador) e assistente de calibração (aviso de
-que o app não calibra, passos e conferência com carga de 50 Ω no simulador).
+assistente de conexão (passos e simulador), assistente de calibração (aviso de
+que o app não calibra, passos e conferência com carga de 50 Ω no simulador) e
+tela de conexão Bluetooth (textos e caminho de Bluetooth indisponível no emulador).
 
 ## O que NÃO foi testado (pendente de dispositivo real)
 
@@ -47,6 +49,8 @@ que o app não calibra, passos e conferência com carga de 50 Ω no simulador).
 | Dispositivo USB desconhecido (VID/PID fora da lista) | Relatado no diagnóstico com VID/PID/interfaces; falta teste físico |
 | Falha de inicialização serial (driver/porta) | Classificada como `serial_error`; falta teste físico |
 | Varredura real no MINI60S (tempo, PC Link, respostas) | Pendente — hardware indisponível |
+| Conexão Bluetooth com o MINI60S (módulo SPP opcional) | Transporte SPP e protocolo testados com socket falso (JVM) e tela no emulador; falta teste com módulo Bluetooth físico |
+| Pareamento Bluetooth (PIN 1234) e permissão `BLUETOOTH_CONNECT` concedida/negada em aparelho real | Fluxo implementado; falta teste físico com o módulo |
 | Calibração real do MINI60S (menu do aparelho) e conferência com carga de 50 Ω real | Pendente — hardware indisponível; o assistente apenas orienta e avalia o ponto medido |
 | Assistentes com leitor de tela TalkBack em aparelho real | Pendente — revisão manual |
 | TalkBack ligado por uma pessoa em aparelho real | Pendente — revisão manual |

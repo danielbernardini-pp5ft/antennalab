@@ -37,6 +37,7 @@ object MeasurementCodec {
                 .put("usb_vid", measurement.device.usbVid ?: JSONObject.NULL)
                 .put("usb_pid", measurement.device.usbPid ?: JSONObject.NULL)
                 .put("usb_chip", measurement.device.usbChip ?: JSONObject.NULL)
+                .put("bluetooth_name", measurement.device.bluetoothName ?: JSONObject.NULL)
                 .put("identified", measurement.device.identified)
                 .put("simulated", measurement.simulated),
         )
@@ -93,6 +94,7 @@ object MeasurementCodec {
                 usbVid = deviceJson.optInt("usb_vid", -1).takeIf { it >= 0 },
                 usbPid = deviceJson.optInt("usb_pid", -1).takeIf { it >= 0 },
                 usbChip = deviceJson.optString("usb_chip", "").takeIf { it.isNotBlank() },
+                bluetoothName = deviceJson.optString("bluetooth_name", "").takeIf { it.isNotBlank() },
                 identified = deviceJson.optBoolean("identified", false),
                 simulated = deviceJson.optBoolean("simulated", false),
             )

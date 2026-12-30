@@ -1,5 +1,6 @@
 package br.org.antennalab
 
+import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
@@ -16,6 +17,7 @@ import br.org.antennalab.domain.DeviceInfo
 import br.org.antennalab.domain.Measurement
 import br.org.antennalab.domain.SweepPoint
 import br.org.antennalab.domain.SweepRequest
+import br.org.antennalab.transport.AndroidBluetooth
 import br.org.antennalab.transport.LoggingTransport
 import br.org.antennalab.transport.UsbDiagnostics
 import br.org.antennalab.transport.UsbSerialTransport
@@ -44,6 +46,10 @@ class LabController(private val app: AntennaLabApp) {
 
     @Volatile
     var isSimulated: Boolean = false
+        private set
+
+    @Volatile
+    var isBluetooth: Boolean = false
         private set
 
     @Volatile
@@ -129,11 +135,54 @@ class LabController(private val app: AntennaLabApp) {
         }.start()
     }
 
+    /**
+     * Conecta por Bluetooth SPP (perfil de porta serial) a um dispositivo já pareado no Android.
+     * O módulo Bluetooth do MINI60S é opcional e fala o mesmo protocolo PC Link do cabo USB.
+     */
+    fun connectBluetooth(device: BluetoothDevice, onDone: (DeviceInfo?, String?) -> Unit) {
+        Thread {
+            val name = try {
+                AndroidBluetooth.displayName(device)
+            } catch (_: Exception) {
+                "dispositivo Bluetooth sem nome"
+            }
+            val description = "Bluetooth: $name"
+            val snapshot = AndroidBluetooth.diagnosticsSnapshot()
+            app.diagnostics.simulated = false
+            app.diagnostics.usbSnapshot = snapshot
+            app.diagnostics.event(
+                DiagnosticsCategory.BLUETOOTH_CONNECT,
+                "transport.bluetooth",
+                "Tentando conectar dispositivo Bluetooth pareado.",
+                snapshot,
+            )
+            val transport = AndroidBluetooth.transportFor(device)
+            val logging = LoggingTransport(transport) { cmd, resp, ms ->
+                app.diagnostics.protocol(cmd, resp, ms, "bluetooth")
+            }
+            val extraInfo = DeviceInfo(
+                model = "MINI60S/SARK100 (PC Link)",
+                banner = "",
+                bluetoothName = name,
+            )
+            val candidate = Sark100Analyzer(
+                transport = logging,
+                identifyTimeoutMs = 1_500,
+                commandTimeoutMs = 3_000,
+                pointTimeoutMs = 4_000,
+                simulated = false,
+                extraDeviceInfo = extraInfo,
+            )
+            finishConnect(candidate, description, false, onDone, bluetooth = true)
+        }.start()
+    }
+
     private fun finishConnect(
         candidate: Analyzer,
         description: String,
         simulated: Boolean,
         onDone: (DeviceInfo?, String?) -> Unit,
+        bluetooth: Boolean = false,
     ) {
         try {
             val deviceInfo = candidate.identify()
@@ -142,12 +191,17 @@ class LabController(private val app: AntennaLabApp) {
             info = deviceInfo
             connectionDescription = description
             isSimulated = simulated
+            isBluetooth = bluetooth
             app.settings.preferredUsbKey = if (simulated) "simulador" else description
             app.diagnostics.event(
-                DiagnosticsCategory.USB_CONNECT,
+                if (bluetooth) DiagnosticsCategory.BLUETOOTH_CONNECT else DiagnosticsCategory.USB_CONNECT,
                 "application.controller",
                 "Conectado com sucesso: ${deviceInfo.model}",
-                mapOf("simulado" to simulated.toString(), "banner" to deviceInfo.banner),
+                mapOf(
+                    "simulado" to simulated.toString(),
+                    "banner" to deviceInfo.banner,
+                    "transporte" to if (bluetooth) "bluetooth" else "usb",
+                ),
             )
             if (previous != null && previous !== candidate) {
                 try {
@@ -179,17 +233,23 @@ class LabController(private val app: AntennaLabApp) {
 
     fun disconnect() {
         cancelFlag.set(true)
+        val wasBluetooth = isBluetooth
         val current = analyzer
         analyzer = null
         info = null
         connectionDescription = ""
         isSimulated = false
+        isBluetooth = false
         sweepRunning = false
         try {
             current?.close()
         } catch (_: Exception) {
         }
-        app.diagnostics.event(DiagnosticsCategory.USB_CONNECT, "application.controller", "Desconectado pelo usuário.")
+        app.diagnostics.event(
+            if (wasBluetooth) DiagnosticsCategory.BLUETOOTH_CONNECT else DiagnosticsCategory.USB_CONNECT,
+            "application.controller",
+            "Desconectado pelo usuário.",
+        )
     }
 
     fun cancelSweep() {

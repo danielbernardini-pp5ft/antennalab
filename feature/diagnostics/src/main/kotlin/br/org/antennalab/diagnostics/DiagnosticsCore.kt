@@ -13,6 +13,8 @@ object DiagnosticsCategory {
     const val USB_CONNECT = "usb_connect"
     const val USB_PERMISSION = "usb_permission"
     const val USB_OPEN = "usb_open"
+    const val BLUETOOTH_CONNECT = "bluetooth_connect"
+    const val BLUETOOTH_PERMISSION = "bluetooth_permission"
     const val DEVICE_NOT_RECOGNIZED = "device_not_recognized"
     const val SERIAL_ERROR = "serial_error"
     const val PROTOCOL_TIMEOUT = "protocol_timeout"
@@ -28,7 +30,10 @@ object DiagnosticsCategory {
     fun classifyConnectError(message: String): String {
         val text = message.lowercase()
         return when {
+            text.contains("permiss") && text.contains("negad") && text.contains("bluetooth") -> BLUETOOTH_PERMISSION
             text.contains("permiss") && text.contains("negad") -> USB_PERMISSION
+            text.contains("bluetooth") || text.contains("paread") || text.contains("socket") ||
+                text.contains("rfcomm") -> BLUETOOTH_CONNECT
             text.contains("tempo esgotado") || text.contains("timeout") -> PROTOCOL_TIMEOUT
             text.contains("resposta inesperada") || text.contains("formato") ||
                 text.contains("interpret") -> PROTOCOL_RESPONSE
@@ -47,7 +52,7 @@ object DiagnosticsCategory {
             text.contains("tempo esgotado") || text.contains("timeout") -> PROTOCOL_TIMEOUT
             text.contains("resposta inesperada") || text.contains("formato") ||
                 text.contains("interpret") || text.contains("linha") -> PROTOCOL_RESPONSE
-            text.contains("porta serial") || text.contains("desconectad") ||
+            text.contains("porta serial") || text.contains("desconectad") || text.contains("bluetooth") ||
                 text.contains("cabo") || text.contains("escrita") || text.contains("leitura") -> SERIAL_ERROR
             text.contains("não reconhecido") || text.contains("não respondeu") -> DEVICE_NOT_RECOGNIZED
             simulated -> DEVICE_NOT_RECOGNIZED
@@ -125,6 +130,7 @@ object PrivacyFilter {
     private val winUserPath = Regex("(?i)[A-Z]:\\\\Users\\\\[^\\\\\\s\"']+")
     private val unixHome = Regex("(?i)/(home|Users)/[^/\\s\"']+")
     private val androidDataPath = Regex("/data/(user|data)/[^/\\s\"']+")
+    private val macAddress = Regex("(?i)(?:[0-9a-f]{2}:){5}[0-9a-f]{2}")
 
     fun sanitize(text: String, maxLength: Int = 8_000): String {
         if (text.isEmpty()) return text
@@ -137,6 +143,7 @@ object PrivacyFilter {
         value = winUserPath.replace(value, "C:\\\\Users\\\\<usuario>")
         value = unixHome.replace(value, "/<home>/<usuario>")
         value = androidDataPath.replace(value, "/data/<app>")
+        value = macAddress.replace(value, "<mac>")
         return if (value.length > maxLength) value.take(maxLength) + "…[truncado]" else value
     }
 
@@ -225,7 +232,8 @@ object ReportFormat {
             append("Suporte a USB Host (OTG): ${report.usbHostSupported}.\n")
         }
         if (report.usb.isNotEmpty()) {
-            append("USB: ")
+            val label = if (report.usb["transporte"]?.startsWith("Bluetooth") == true) "Bluetooth" else "USB"
+            append("$label: ")
             append(report.usb.entries.joinToString("; ") { "${it.key}=${it.value}" })
             append(".\n")
         }

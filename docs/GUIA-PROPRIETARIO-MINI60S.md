@@ -32,6 +32,9 @@ relatórios são o que permitem corrigir problemas e publicar novas versões.
 
 - **USB**: é pedida quando você toca em Conectar para o MINI60S. Toque em
   **OK/Permitir**.
+- **Bluetooth / dispositivos próximos** (Android 12 ou mais novo): só é pedida
+  ao tocar em **Teste de conexão Bluetooth com o analizador**. Permita para o
+  app listar o módulo Bluetooth já pareado.
 - **Notificações** (Android 13 ou mais novo): permita se o Android perguntar.
 - **Instalar atualizações**: o app pede somente na hora de instalar uma nova
   versão.
@@ -62,6 +65,31 @@ na tela Conexão). Ele mostra os mesmos passos um por vez, verifica o USB Host,
 lista os dispositivos, pede a permissão e, se algo falhar, explica o motivo e o
 que verificar. Também tem o botão **Usar o simulador (sem hardware)** para testar
 sem o aparelho. Detalhes em `docs/ASSISTENTES.md`.
+
+## 4-A. Conexão por Bluetooth (somente se o seu MINI60S tiver módulo Bluetooth)
+
+O módulo Bluetooth é **opcional**; a maioria das unidades usa o cabo USB. Se o
+seu MINI60S tiver esse módulo (por exemplo HC-06 ou BC04) e você quiser testar:
+
+1. Ligue o MINI60S e ponha em **PC Link** (`Waiting Link`), como na seção 3.
+2. No **Bluetooth do Android** (Configurações → Bluetooth), procure o módulo e
+   faça o pareamento. O PIN habitual dos módulos HC-06 é **1234**; consulte o
+   manual do seu módulo.
+3. No AntennaLab, abra **Conexão** → **Teste de conexão Bluetooth com o
+   analizador** (ou **Assistente de conexão**, passo 2 → mesmo botão).
+4. Leia as instruções e toque em **Verificar dispositivos Bluetooth pareados**
+   ou em **Testar conexão Bluetooth com o analizador**. Se o Android pedir
+   permissão para acessar dispositivos próximos, toque em **Permitir**.
+5. Se houver mais de um aparelho pareado, escolha o do módulo na lista
+   (**Testar conexão Bluetooth: <nome>**) ou teste todos de uma vez.
+6. Se o analisador responder, o app mostra "Conectado por Bluetooth com
+   <nome>: MINI60S/SARK100 (PC Link)". A partir daí, Varredura, assistente de
+   calibração e Resultados funcionam como no cabo USB.
+
+O módulo Bluetooth precisa estar configurado a 57.600 baud, 8N1 (o mesmo UART do
+PC Link). O app não pareia nem entra no PC Link sozinho. Outros aparelhos
+pareados (fone, relógio, caixa de som) não respondem ao protocolo do analisador.
+Detalhes em `docs/BLUETOOTH.md`.
 
 ## 5. Executar o diagnóstico técnico
 
@@ -158,7 +186,11 @@ Se algo falhar (não conecta, varredura para no meio, resposta estranha):
 | "Nenhum dispositivo USB conectado" | Confira o adaptador OTG, o cabo e o modo PC Link. Toque em Atualizar lista. |
 | "Este aparelho não informa suporte a USB Host (OTG)" | Use outro celular/tablet com OTG ou um adaptador OTG alimentado. |
 | "Permissão de acesso ao USB negada" | Desconecte e conecte de novo; toque em Conectar e aceite a janela do Android. |
-| "O equipamento não respondeu ao teste de protocolo" | Confirme que o LCD mostra Waiting Link. Use o cabo certo. |
+| "O equipamento não respondeu ao teste de protocolo" | Confirme que o LCD mostra Waiting Link. Use o cabo certo. No Bluetooth, confirme que o módulo está pareado, ligado no UART do analisador e a 57.600 baud. |
+| "Bluetooth não disponível neste aparelho" | O celular/tablet não tem Bluetooth clássico. Use o cabo USB com OTG. |
+| "Permissão de Bluetooth negada" | Toque de novo e permita "dispositivos próximos"; ou abra Configurações do Android → Aplicativos → AntennaLab → Permissões. |
+| "Nenhum dispositivo Bluetooth pareado" | Pareie o módulo do analisador no Bluetooth do Android (PIN habitual 1234) e toque em Verificar dispositivos Bluetooth pareados. |
+| "Não foi possível conectar pelo Bluetooth" | O módulo pode estar desligado, fora de alcance ou mal pareado. Confira o pareamento e tente de novo. |
 | "não tem driver serial compatível" | O chip do conversor não é reconhecido. Envie o relatório: ele traz VID, PID e interfaces. |
 | Varredura para no meio | Envie o relatório. Pode ser passo pequeno demais ou problema de comunicação. |
 | "Serviço de diagnóstico não configurado neste build" | Só ocorre em builds sem endpoint. A partir da 0.3.1, o APK oficial já tem o serviço configurado; instale a versão mais recente. Se persistir, avise o responsável. |
@@ -174,6 +206,9 @@ Se algo falhar (não conecta, varredura para no meio, resposta estranha):
 - O modelo exato do celular/tablet e a versão do Android (aparecem na tela
   Diagnóstico).
 - O tipo de adaptador OTG e o cabo usados.
+- Se o seu MINI60S tem módulo Bluetooth e qual é o nome dele no Bluetooth do
+  Android (por exemplo HC-06). O nome e o endereço MAC não são enviados no
+  relatório; só o resultado do teste.
 
 Obrigado por testar. Seus relatórios chegam como issues no GitHub e guiam as
 correções e as próximas versões.

@@ -6,6 +6,7 @@ import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import br.org.antennalab.ui.BluetoothTestActivity
 import br.org.antennalab.ui.CalibrationAssistantActivity
 import br.org.antennalab.ui.ConnectionActivity
 import br.org.antennalab.ui.ConnectionAssistantActivity
@@ -44,6 +45,7 @@ class AccessibilityUiTest {
         val activities = listOf(
             MainActivity::class.java,
             ConnectionActivity::class.java,
+            BluetoothTestActivity::class.java,
             ConnectionAssistantActivity::class.java,
             SweepActivity::class.java,
             CalibrationAssistantActivity::class.java,

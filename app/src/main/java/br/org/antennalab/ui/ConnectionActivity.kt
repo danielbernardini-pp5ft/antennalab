@@ -93,11 +93,18 @@ class ConnectionActivity : AppCompatActivity() {
                 "e depois DOWN. O LCD deve mostrar Waiting Link. Depois use um adaptador OTG e conecte o " +
                 "cabo USB do MINI60S ao celular. O aplicativo não consegue entrar no PC Link sozinho.",
         )
+        screen.addText(
+            "Se o seu MINI60S tem o módulo Bluetooth opcional, use o teste de conexão Bluetooth. " +
+                "O pareamento é feito no Bluetooth do Android e o modo PC Link continua manual.",
+        )
         usbSupportView = screen.addText("", focusable = true)
         screen.addButton("Abrir assistente de conexão (passo a passo)") {
             startActivity(Intent(this, ConnectionAssistantActivity::class.java))
         }
         screen.addButton("Conectar simulador (sem hardware)") { connectSimulator() }
+        screen.addButton("Teste de conexão Bluetooth com o analizador") {
+            startActivity(Intent(this, BluetoothTestActivity::class.java))
+        }
         screen.addButton("Desconectar") { disconnect() }
         screen.addButton("Atualizar lista de dispositivos USB") { listUsbDevices() }
         screen.addHeading("Dispositivos USB conectados")
@@ -196,7 +203,15 @@ class ConnectionActivity : AppCompatActivity() {
                     append("USB: VID ${UsbSerialTransport.hex(vid)}, PID ${UsbSerialTransport.hex(pid)}.\n")
                     append("Chip serial: ${info.usbChip ?: "desconhecido"}.\n")
                 }
-                append("Modo: ${if (controller.isSimulated) "SIMULAÇÃO — os dados NÃO vêm do equipamento físico" else "equipamento físico (USB)"}.")
+                if (!info.bluetoothName.isNullOrBlank()) {
+                    append("Bluetooth: ${info.bluetoothName} (perfil SPP).\n")
+                }
+                val mode = when {
+                    controller.isSimulated -> "SIMULAÇÃO — os dados NÃO vêm do equipamento físico"
+                    controller.isBluetooth -> "equipamento físico (Bluetooth)"
+                    else -> "equipamento físico (USB)"
+                }
+                append("Modo: $mode.")
             }
         }
         infoView.text = text

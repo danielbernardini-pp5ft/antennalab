@@ -8,7 +8,7 @@ app Android (br.org.antennalab)
  ├─ :feature:updater   ── manifesto update.json → SHA-256 → instalador Android
  ├─ :feature:diagnostics ── relatório + filtro de privacidade + fila local
  │      └─ HTTPS POST ──► Cloudflare Worker ── GitHub App ──► GitHub Issues
- ├─ :device:sark100 ── driver do protocolo PC Link (um só para USB e simulador)
+ ├─ :device:sark100 ── driver do protocolo PC Link (um só para USB, Bluetooth SPP e simulador)
  ├─ :device:simulator ── transporte simulado (AntennaModel + ScanFaults)
  ├─ :device:api ── Transport/Analyzer
  ├─ :core:protocol-sark100 ── comandos e parser do streaming
@@ -32,7 +32,9 @@ app Android (br.org.antennalab)
 ## Fluxo de uma varredura
 
 1. `ConnectionActivity` pede permissão USB ao Android e abre a porta serial
-   (57600 8N1) via `UsbSerialTransport` ou conecta ao simulador.
+   (57600 8N1) via `UsbSerialTransport`, ou conecta ao simulador. Para o módulo
+   Bluetooth opcional, `BluetoothTestActivity` pede `BLUETOOTH_CONNECT` (Android 12+)
+   e abre o socket SPP via `BluetoothSppTransport`/`AndroidBluetooth`.
 2. `LabController` executa `Sark100Analyzer.identify()` (lê banner, envia `imp`).
 3. `SweepActivity` valida faixa/passo, calcula pontos e chama `scan`.
 4. Cada linha `SWR,R,X,Z` vira `SweepPoint` (frequência calculada por
@@ -43,7 +45,8 @@ app Android (br.org.antennalab)
 
 - **Assistente de conexão** (`ConnectionAssistantActivity` + `ConnectionAssistant`):
   5 passos (PC Link → cabo OTG → seleção/permissão USB → confirmação → conclusão).
-  Reutiliza o mesmo `LabController`/`UsbSerialTransport` da tela Conexão; o
+  Reutiliza o mesmo `LabController`/`UsbSerialTransport` da tela Conexão e oferece
+  no passo 2 o botão para o teste de conexão Bluetooth (`BluetoothTestActivity`); o
   aparelho não é colocado em PC Link pelo app. Em falha, mostra a dica da
   categoria (`DiagnosticsCategory.classifyConnectError`) e pode criar um relatório
   manual `manual_report` pelo módulo `ui.connection_assistant`.
@@ -84,6 +87,9 @@ app Android (br.org.antennalab)
   Kotlin 1.9.24, Gradle 8.7.
 - USB serial com `usb-serial-for-android` 3.8.1 (FTDI, CH340, CP210x, PL2303,
   CDC-ACM).
+- Bluetooth clássico SPP (RFCOMM, `00001101-0000-1000-8000-00805F9B34FB`) para o
+  módulo Bluetooth opcional do MINI60S; `BLUETOOTH_CONNECT` no Android 12+ e
+  `BLUETOOTH`/`BLUETOOTH_ADMIN` até Android 11; sem BLE; sem pareamento pelo app.
 - JobScheduler para atualização e diagnóstico (sem WorkManager).
 - Sem token do GitHub no APK; GitHub App + Worker como intermediários.
 - Chave de assinatura fora do repositório; segredos do CI via GitHub Secrets.

@@ -1,0 +1,164 @@
+package br.org.antennalab
+
+import br.org.antennalab.device.api.TransportException
+import br.org.antennalab.device.sark100.Sark100Analyzer
+import br.org.antennalab.domain.DeviceInfo
+import br.org.antennalab.transport.BluetoothSppTransport
+import br.org.antennalab.transport.SppSocket
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.io.PipedInputStream
+import java.io.PipedOutputStream
+
+/**
+ * Testes do transporte Bluetooth SPP com um socket falso (pipes em memória).
+ * Eles validam o transporte e o protocolo PC Link sobre ele; NÃO usam hardware
+ * Bluetooth real nem comprovam o módulo do MINI60S.
+ */
+class BluetoothSppTransportTest {
+
+    private class FakeSppSocket : SppSocket {
+        private val clientIn = PipedInputStream(4096)
+        private val serverOut = PipedOutputStream(clientIn)
+        private val serverIn = PipedInputStream(4096)
+        private val clientOut = PipedOutputStream(serverIn)
+
+        var connectFailure: Exception? = null
+        var connectDelayMs: Long = 0
+
+        override fun connect() {
+            if (connectDelayMs > 0) Thread.sleep(connectDelayMs)
+            connectFailure?.let { throw it }
+        }
+
+        override fun close() {
+            try {
+                clientIn.close()
+            } catch (_: Exception) {
+            }
+            try {
+                clientOut.close()
+            } catch (_: Exception) {
+            }
+        }
+
+        override val input: InputStream get() = clientIn
+        override val output: OutputStream get() = clientOut
+
+        fun send(text: String) {
+            serverOut.write(text.toByteArray(Charsets.US_ASCII))
+            serverOut.flush()
+        }
+
+        fun closeServerSide() {
+            try {
+                serverOut.close()
+            } catch (_: Exception) {
+            }
+        }
+
+        fun readLine(): String {
+            val builder = StringBuilder()
+            while (true) {
+                val value = serverIn.read()
+                if (value < 0) break
+                if (value == '\n'.code) break
+                if (value != '\r'.code) builder.append(value.toChar())
+            }
+            return builder.toString()
+        }
+    }
+
+    @Test
+    fun identifyOverBluetoothSendsImpAndReadsBannerAndPoint() {
+        val socket = FakeSppSocket()
+        val commands = ArrayList<String>()
+        Thread {
+            try {
+                socket.send("SARK SWR Analyzer V05\r\n>>\r\n")
+                val command = socket.readLine()
+                commands.add(command)
+                if (command == "imp") socket.send("1.20,50,0,50\r\n>>\r\n")
+            } catch (_: Exception) {
+            }
+        }.apply { isDaemon = true }.start()
+        val transport = BluetoothSppTransport({ socket }, connectTimeoutMs = 1_000)
+        val analyzer = Sark100Analyzer(
+            transport = transport,
+            identifyTimeoutMs = 600,
+            commandTimeoutMs = 1_500,
+            pointTimeoutMs = 1_500,
+            simulated = false,
+            extraDeviceInfo = DeviceInfo(model = "MINI60S/SARK100 (PC Link)"),
+        )
+        try {
+            val info = analyzer.identify()
+            assertTrue(info.identified)
+            assertTrue(info.banner, info.banner.contains("SARK SWR Analyzer V05"))
+            assertEquals(listOf("imp"), commands)
+        } finally {
+            analyzer.close()
+        }
+    }
+
+    @Test
+    fun readLineReassemblesFragmentsAndEmitsPromptWithoutNewline() {
+        val socket = FakeSppSocket()
+        val transport = BluetoothSppTransport({ socket }, connectTimeoutMs = 1_000)
+        try {
+            transport.open(57_600)
+            socket.send("1.4")
+            Thread.sleep(40)
+            socket.send(",50,0,50\r\n>>")
+            assertEquals("1.4,50,0,50", transport.readLine(1_000))
+            assertEquals(">>", transport.readLine(1_000))
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun readLineReturnsNullOnTimeoutAndThrowsWhenPeerCloses() {
+        val socket = FakeSppSocket()
+        val transport = BluetoothSppTransport({ socket }, connectTimeoutMs = 1_000)
+        try {
+            transport.open(57_600)
+            assertNull(transport.readLine(150))
+            socket.closeServerSide()
+            try {
+                transport.readLine(2_000)
+                throw AssertionError("Deveria falhar quando o outro lado fecha a conexão.")
+            } catch (exc: TransportException) {
+                assertTrue(exc.message.orEmpty(), exc.message.orEmpty().contains("Bluetooth", ignoreCase = true))
+            }
+        } finally {
+            transport.close()
+        }
+    }
+
+    @Test
+    fun connectFailureAndTimeoutAreReported() {
+        val failing = FakeSppSocket().apply { connectFailure = IOException("recusado") }
+        val transport = BluetoothSppTransport({ failing }, connectTimeoutMs = 1_000)
+        try {
+            transport.open(57_600)
+            throw AssertionError("Deveria falhar quando o socket recusa a conexão.")
+        } catch (exc: TransportException) {
+            assertTrue(exc.message.orEmpty().contains("Bluetooth"))
+            assertTrue(exc.message.orEmpty().contains("recusado"))
+        }
+        val slow = FakeSppSocket().apply { connectDelayMs = 5_000 }
+        val timeout = BluetoothSppTransport({ slow }, connectTimeoutMs = 100)
+        try {
+            timeout.open(57_600)
+            throw AssertionError("Deveria falhar por tempo esgotado.")
+        } catch (exc: TransportException) {
+            assertTrue(exc.message.orEmpty().contains("Tempo esgotado ao conectar o Bluetooth"))
+        }
+    }
+}

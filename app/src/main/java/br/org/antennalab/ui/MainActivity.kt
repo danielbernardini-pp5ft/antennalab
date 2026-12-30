@@ -47,6 +47,11 @@ class MainActivity : AppCompatActivity() {
         val status = when {
             controller.isConnected && controller.isSimulated ->
                 "Conectado ao SIMULADOR (${info?.model ?: "MINI60S"}). Os dados NÃO vêm do equipamento físico."
+            controller.isConnected && controller.isBluetooth -> {
+                val btName = info?.bluetoothName?.takeIf { it.isNotBlank() }
+                "Conectado por Bluetooth" + (btName?.let { " ($it)" } ?: "") +
+                    ": ${info?.model ?: "MINI60S/SARK100"}."
+            }
             controller.isConnected ->
                 "Conectado por USB: ${info?.model ?: "MINI60S/SARK100"}."
             else ->

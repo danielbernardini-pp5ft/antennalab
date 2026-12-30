@@ -53,6 +53,15 @@ object ConnectionAssistant {
     fun tipFor(category: String, message: String): String {
         val text = message.lowercase()
         return when {
+            category == DiagnosticsCategory.BLUETOOTH_PERMISSION ->
+                "Permita o acesso a dispositivos próximos (Bluetooth) para o AntennaLab na janela do Android. " +
+                    "Se a janela não aparecer, abra Configurações do Android > Aplicativos > AntennaLab > " +
+                    "Permissões e permita Dispositivos próximos; depois teste de novo."
+            category == DiagnosticsCategory.BLUETOOTH_CONNECT ->
+                "O Bluetooth não completou a conexão. Confirme que o analisador está ligado, que o módulo " +
+                    "Bluetooth está pareado no Android (PIN habitual 1234) e que o MINI60S está em PC Link " +
+                    "(Waiting Link). Outros dispositivos pareados, como fones, não respondem ao protocolo. " +
+                    "Se o seu MINI60S não tem módulo Bluetooth, use o cabo USB com OTG."
             category == DiagnosticsCategory.USB_PERMISSION ||
                 (text.contains("permiss") && text.contains("negad")) ->
                 "A permissão USB é obrigatória. Toque em Permitir ou OK na janela do Android. " +
