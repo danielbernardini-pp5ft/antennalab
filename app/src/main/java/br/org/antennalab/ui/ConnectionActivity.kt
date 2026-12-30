@@ -1,6 +1,8 @@
 package br.org.antennalab.ui
 
+import android.Manifest
 import android.app.PendingIntent
+import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -9,11 +11,16 @@ import android.content.pm.PackageManager
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Bundle
+import android.provider.Settings
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import br.org.antennalab.assistant.ConnectionAssistant
 import br.org.antennalab.diagnostics.DiagnosticsCategory
+import br.org.antennalab.transport.AndroidBluetooth
 import br.org.antennalab.transport.UsbDiagnostics
 import br.org.antennalab.transport.UsbSerialTransport
 
@@ -23,9 +30,19 @@ class ConnectionActivity : AppCompatActivity() {
     private lateinit var usbListContainer: LinearLayout
     private lateinit var infoView: TextView
     private lateinit var usbSupportView: TextView
+    private lateinit var bluetoothSupportView: TextView
+    private lateinit var bluetoothListContainer: LinearLayout
+    private var bluetoothDevices: List<BluetoothDevice> = emptyList()
+    private var pendingConnectBluetooth: BluetoothDevice? = null
+    private var bluetoothPermissionPending = false
     private var receiversRegistered = false
     private var pendingDevice: UsbDevice? = null
     private var busy = false
+
+    private val bluetoothPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            onBluetoothPermissionResult(granted)
+        }
 
     private val usbReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -94,14 +111,25 @@ class ConnectionActivity : AppCompatActivity() {
                 "cabo USB do MINI60S ao celular. O aplicativo não consegue entrar no PC Link sozinho.",
         )
         screen.addText(
-            "Se o seu MINI60S tem o módulo Bluetooth opcional, use o teste de conexão Bluetooth. " +
-                "O pareamento é feito no Bluetooth do Android e o modo PC Link continua manual.",
+            "Se o seu MINI60S tem o módulo Bluetooth opcional, use a seção Conexão Bluetooth com o analizador " +
+                "abaixo. O pareamento é feito no Bluetooth do Android e o modo PC Link continua manual.",
         )
         usbSupportView = screen.addText("", focusable = true)
         screen.addButton("Abrir assistente de conexão (passo a passo)") {
             startActivity(Intent(this, ConnectionAssistantActivity::class.java))
         }
         screen.addButton("Conectar simulador (sem hardware)") { connectSimulator() }
+        screen.addHeading("Conexão Bluetooth com o analizador (módulo opcional)")
+        screen.addText(
+            "Ligue o Bluetooth do Android e pareie o módulo Bluetooth do MINI60S (PIN habitual 1234; consulte " +
+                "o manual do módulo). Depois escolha o dispositivo pareado abaixo. O MINI60S precisa estar em " +
+                "PC Link (LCD mostrando Waiting Link).",
+        )
+        bluetoothSupportView = screen.addText("", focusable = true, liveRegion = true)
+        bluetoothListContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        screen.addView(bluetoothListContainer)
+        screen.addButton("Atualizar dispositivos Bluetooth pareados") { listBluetoothWithPermission() }
+        screen.addButton("Abrir Bluetooth do Android para parear") { openBluetoothSettings() }
         screen.addButton("Teste de conexão Bluetooth com o analizador") {
             startActivity(Intent(this, BluetoothTestActivity::class.java))
         }
@@ -117,6 +145,7 @@ class ConnectionActivity : AppCompatActivity() {
         screen.addHeading("Estado da conexão")
         infoView = screen.addText("", focusable = true)
         screen.attach()
+        refreshBluetooth()
     }
 
     override fun onResume() {
@@ -133,6 +162,7 @@ class ConnectionActivity : AppCompatActivity() {
         updateUsbSupport()
         refreshUi()
         listUsbDevices()
+        refreshBluetooth()
     }
 
     private fun updateUsbSupport() {
@@ -231,6 +261,7 @@ class ConnectionActivity : AppCompatActivity() {
                 )
             }
             refreshUi()
+            renderBluetoothList()
         }
     }
 
@@ -238,6 +269,164 @@ class ConnectionActivity : AppCompatActivity() {
         antennaApp().controller.disconnect()
         screen.setStatus("Desconectado.")
         refreshUi()
+    }
+
+    private fun refreshBluetooth() {
+        val adapter = AndroidBluetooth.adapter(this)
+        bluetoothDevices = emptyList()
+        if (adapter == null) {
+            bluetoothSupportView.text =
+                "Bluetooth não disponível neste aparelho. Use o cabo USB com OTG ou o simulador interno."
+            renderBluetoothList()
+            return
+        }
+        if (!AndroidBluetooth.hasConnectPermission(this)) {
+            bluetoothSupportView.text =
+                "Permissão de Bluetooth necessária para listar e conectar os dispositivos pareados. " +
+                    "Toque em Atualizar dispositivos Bluetooth pareados e permita o acesso a dispositivos próximos."
+            renderBluetoothList()
+            return
+        }
+        if (!AndroidBluetooth.isEnabled(this)) {
+            bluetoothSupportView.text =
+                "Bluetooth desligado. Ligue o Bluetooth no Android e toque em Atualizar dispositivos Bluetooth pareados."
+            renderBluetoothList()
+            return
+        }
+        bluetoothDevices = try {
+            AndroidBluetooth.bondedDevices(this)
+        } catch (_: Exception) {
+            emptyList()
+        }
+        bluetoothSupportView.text = if (bluetoothDevices.isEmpty()) {
+            "Bluetooth ligado. Nenhum dispositivo Bluetooth pareado. Pareie o módulo Bluetooth do analisador no " +
+                "Bluetooth do Android (PIN habitual 1234) e toque em Atualizar dispositivos Bluetooth pareados."
+        } else {
+            "Bluetooth ligado. ${bluetoothDevices.size} dispositivo(s) pareado(s). Escolha o dispositivo do " +
+                "analisador abaixo ou toque em Teste de conexão Bluetooth com o analizador."
+        }
+        renderBluetoothList()
+    }
+
+    private fun renderBluetoothList() {
+        bluetoothListContainer.removeAllViews()
+        for (device in bluetoothDevices) {
+            val name = AndroidBluetooth.displayName(device)
+            val label = TextView(this).apply {
+                text = "Pareado: $name"
+                isFocusable = true
+                setPadding(0, dp(this@ConnectionActivity, 4), 0, 0)
+            }
+            bluetoothListContainer.addView(label)
+            val button = Button(this).apply {
+                text = "Conectar por Bluetooth: $name"
+                isAllCaps = false
+                contentDescription = "Conectar ao analisador por Bluetooth com $name"
+                minHeight = dp(this@ConnectionActivity, 48)
+                isEnabled = !busy
+                setOnClickListener { connectBluetoothWithPermission(device) }
+            }
+            bluetoothListContainer.addView(button)
+        }
+    }
+
+    private fun listBluetoothWithPermission() {
+        if (AndroidBluetooth.adapter(this) == null) {
+            refreshBluetooth()
+            screen.setStatus("Bluetooth não disponível neste aparelho. Use o cabo USB com OTG ou o simulador interno.")
+            return
+        }
+        if (!AndroidBluetooth.hasConnectPermission(this)) {
+            pendingConnectBluetooth = null
+            bluetoothPermissionPending = true
+            bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+            return
+        }
+        refreshBluetooth()
+        screen.setStatus(
+            when {
+                !AndroidBluetooth.isEnabled(this) ->
+                    "Bluetooth desligado. Ligue o Bluetooth no Android e tente de novo."
+                bluetoothDevices.isEmpty() ->
+                    "Nenhum dispositivo Bluetooth pareado. Pareie o módulo Bluetooth do analisador no Bluetooth do Android."
+                else ->
+                    "${bluetoothDevices.size} dispositivo(s) Bluetooth pareado(s). Toque em Conectar por Bluetooth para conectar o analisador."
+            },
+        )
+    }
+
+    private fun connectBluetoothWithPermission(device: BluetoothDevice) {
+        if (busy) return
+        if (!AndroidBluetooth.hasConnectPermission(this)) {
+            pendingConnectBluetooth = device
+            bluetoothPermissionPending = true
+            bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+            return
+        }
+        connectBluetoothDevice(device)
+    }
+
+    private fun connectBluetoothDevice(device: BluetoothDevice) {
+        if (busy) return
+        val name = AndroidBluetooth.displayName(device)
+        busy = true
+        renderBluetoothList()
+        screen.setStatus("Conectando por Bluetooth com $name… aguarde.")
+        antennaApp().diagnostics.event(
+            DiagnosticsCategory.BLUETOOTH_CONNECT,
+            "ui.connection",
+            "Conexão Bluetooth iniciada para dispositivo pareado.",
+        )
+        antennaApp().controller.connectBluetooth(device) { info, error ->
+            busy = false
+            if (error != null) {
+                val category = DiagnosticsCategory.classifyConnectError(error)
+                screen.setStatus(
+                    "Falha na conexão Bluetooth com $name: $error\n\n" +
+                        ConnectionAssistant.tipFor(category, error),
+                )
+            } else {
+                screen.setStatus(
+                    "Conectado por Bluetooth com $name: ${info?.model ?: "MINI60S/SARK100"}. " +
+                        "Use Varredura ou o assistente de calibração.",
+                )
+            }
+            refreshUi()
+            refreshBluetooth()
+        }
+    }
+
+    private fun onBluetoothPermissionResult(granted: Boolean) {
+        bluetoothPermissionPending = false
+        val device = pendingConnectBluetooth
+        pendingConnectBluetooth = null
+        if (granted) {
+            if (device != null) {
+                connectBluetoothDevice(device)
+            } else {
+                listBluetoothWithPermission()
+            }
+            return
+        }
+        busy = false
+        antennaApp().diagnostics.report(
+            DiagnosticsCategory.BLUETOOTH_PERMISSION,
+            "ui.connection",
+            "Permissão Bluetooth negada na tela de conexão.",
+        )
+        screen.setStatus(
+            "Permissão de Bluetooth negada. Sem ela o Android não deixa listar nem conectar os dispositivos " +
+                "Bluetooth. Toque em Atualizar dispositivos Bluetooth pareados e permita o acesso a dispositivos próximos.",
+        )
+        refreshBluetooth()
+    }
+
+    private fun openBluetoothSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        } catch (exc: Exception) {
+            screen.setStatus("Não foi possível abrir as configurações de Bluetooth: ${exc.message}")
+        }
     }
 
     private fun listUsbDevices() {
@@ -324,6 +513,7 @@ class ConnectionActivity : AppCompatActivity() {
             }
             refreshUi()
             listUsbDevices()
+            renderBluetoothList()
         }
     }
 

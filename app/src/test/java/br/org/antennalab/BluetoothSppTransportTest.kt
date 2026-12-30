@@ -161,4 +161,33 @@ class BluetoothSppTransportTest {
             assertTrue(exc.message.orEmpty().contains("Tempo esgotado ao conectar o Bluetooth"))
         }
     }
+
+    @Test
+    fun connectErrorsAreTranslatedToPlainLanguage() {
+        val closed = FakeSppSocket().apply {
+            connectFailure = IOException("read failed, socket might closed or timeout, read ret: -1")
+        }
+        try {
+            BluetoothSppTransport({ closed }, connectTimeoutMs = 1_000).open(57_600)
+            throw AssertionError("Deveria falhar com read failed.")
+        } catch (exc: TransportException) {
+            val message = exc.message.orEmpty()
+            assertTrue(message, message.contains("recusou ou fechou a conexão SPP"))
+            assertTrue(message, message.contains("módulo Bluetooth do analisador"))
+            assertTrue(message, message.contains("(detalhe: read failed"))
+        }
+        val denied = FakeSppSocket().apply {
+            connectFailure = SecurityException(
+                "UID 10037 / PID 1 lacks permission android.permission.BLUETOOTH",
+            )
+        }
+        try {
+            BluetoothSppTransport({ denied }, connectTimeoutMs = 1_000).open(57_600)
+            throw AssertionError("Deveria falhar com falta de permissão.")
+        } catch (exc: TransportException) {
+            val message = exc.message.orEmpty()
+            assertTrue(message, message.contains("bloqueou o Bluetooth"))
+            assertTrue(message, message.contains("lacks permission"))
+        }
+    }
 }

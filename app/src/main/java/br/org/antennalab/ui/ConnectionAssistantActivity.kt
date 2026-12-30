@@ -182,6 +182,9 @@ class ConnectionAssistantActivity : AppCompatActivity() {
             showPcLinkHelp = !showPcLinkHelp
             render()
         }
+        screen.addButton("Teste de conexão Bluetooth com o analizador") {
+            startActivity(Intent(this, BluetoothTestActivity::class.java))
+        }
         screen.addButton("Usar o simulador (sem hardware)") { connectSimulator() }
     }
 

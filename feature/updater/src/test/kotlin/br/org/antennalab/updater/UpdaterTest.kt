@@ -70,6 +70,32 @@ class UpdaterTest {
     }
 
     @Test
+    fun dnsAndTimeoutErrorsAreExplainedToTheUser() {
+        val dns = UpdateChecker(
+            "https://exemplo/update.json",
+            1,
+            { throw java.net.UnknownHostException("Unable to resolve host \"github.com\": No address associated with hostname") },
+            parser,
+        )
+        val dnsResult = dns.check()
+        assertTrue(dnsResult is UpdateCheckResult.Error)
+        val dnsMessage = (dnsResult as UpdateCheckResult.Error).message
+        assertTrue(dnsMessage, dnsMessage.contains("sem conexão com a internet"))
+        assertTrue(dnsMessage, dnsMessage.contains("Unable to resolve host"))
+
+        val timeout = UpdateChecker(
+            "https://exemplo/update.json",
+            1,
+            { throw java.net.SocketTimeoutException("Read timed out") },
+            parser,
+        )
+        val timeoutResult = timeout.check()
+        assertTrue(timeoutResult is UpdateCheckResult.Error)
+        val timeoutMessage = (timeoutResult as UpdateCheckResult.Error).message
+        assertTrue(timeoutMessage, timeoutMessage.contains("tempo esgotado ao acessar o servidor de atualizações"))
+    }
+
+    @Test
     fun invalidManifestIsReported() {
         val badParser = object : UpdateManifestParser {
             override fun parse(json: String): UpdateManifest = ManifestValidator.validate(manifest().copy(sha256 = "xyz"))

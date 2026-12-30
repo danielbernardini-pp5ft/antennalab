@@ -111,8 +111,7 @@ class BluetoothSppTransport(
             closeQuietly(s)
             val detail = error.message ?: error.javaClass.simpleName
             throw TransportException(
-                "Não foi possível conectar pelo Bluetooth: $detail. Confirme se o módulo está ligado e pareado " +
-                    "com o Android; se o pareamento pedia senha, o PIN habitual dos módulos HC-06 é 1234.",
+                "Não foi possível conectar pelo Bluetooth: ${describeConnectError(detail)}",
                 error,
             )
         }
@@ -242,6 +241,32 @@ class BluetoothSppTransport(
         if (current != null) closeQuietly(current)
         reader?.interrupt()
         reader = null
+    }
+
+    /**
+     * Traduz o erro do Android/Bluetooth para linguagem simples. O detalhe técnico
+     * fica entre parênteses para o relatório de diagnóstico.
+     */
+    private fun describeConnectError(detail: String): String {
+        val text = detail.lowercase()
+        val technical = "(detalhe: $detail)"
+        return when {
+            text.contains("lacks permission") || text.contains("securityexception") ->
+                "o Android bloqueou o Bluetooth $technical. Confirme a permissão de dispositivos próximos e " +
+                    "use a versão mais recente do aplicativo."
+            text.contains("read failed") || text.contains("socket might closed") ||
+                text.contains("broken pipe") || text.contains("connection reset") ||
+                text.contains("connection refused") || text.contains("recusad") ->
+                "o dispositivo pareado recusou ou fechou a conexão SPP $technical. Verifique se ele é o " +
+                    "módulo Bluetooth do analisador: fones, relógios e outros dispositivos pareados não " +
+                    "respondem ao protocolo do MINI60S/SARK100."
+            text.contains("timed out") || text.contains("timeout") ->
+                "tempo esgotado ao conectar o dispositivo pareado $technical. Verifique se o módulo está " +
+                    "ligado e pareado e se o LCD mostra Waiting Link (PC Link)."
+            else ->
+                "$detail. Confirme se o módulo está ligado e pareado com o Android; se o pareamento pedia " +
+                    "senha, o PIN habitual dos módulos HC-06 é 1234."
+        }
     }
 
     private fun getString(prefix: String, exc: Throwable): String =

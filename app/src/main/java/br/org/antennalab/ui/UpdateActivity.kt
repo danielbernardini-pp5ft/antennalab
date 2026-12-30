@@ -28,7 +28,9 @@ class UpdateActivity : AppCompatActivity() {
             "O aplicativo consulta o manifesto de atualização publicado nas GitHub Releases, " +
                 "baixa o APK por HTTPS, confere tamanho, SHA-256 e a assinatura da versão instalada, " +
                 "e abre o instalador do Android. A instalação sempre depende da sua confirmação no sistema " +
-                "e mantém o histórico, as configurações e os diagnósticos guardados no aparelho.",
+                "e mantém o histórico, as configurações e os diagnósticos guardados no aparelho. " +
+                "Se o Google Play Protect mostrar \"Este app ainda não foi analisado\", toque em Verificar app; " +
+                "se a instalação falhar, toque em Baixar e instalar atualização de novo (a segunda tentativa costuma instalar).",
         )
         versionView = screen.addText("", focusable = true)
         availableView = screen.addText("", focusable = true)
@@ -124,7 +126,9 @@ class UpdateActivity : AppCompatActivity() {
                             progressView.text = "Falha: $signatureError"
                         } else {
                             val error = app.updater.install(outcome.file)
-                            progressView.text = error ?: "Arquivo verificado. O instalador do Android foi aberto; confirme a instalação."
+                            progressView.text = error ?: "Arquivo verificado. O instalador do Android foi aberto; " +
+                                "confirme a instalação. Se o Google Play Protect aparecer, toque em Verificar app; " +
+                                "se a instalação falhar, toque em Baixar e instalar atualização de novo."
                         }
                     }
                     is UpdateManager.DownloadOutcome.Failed -> {

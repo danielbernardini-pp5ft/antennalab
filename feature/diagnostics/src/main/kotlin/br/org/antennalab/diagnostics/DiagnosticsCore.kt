@@ -32,6 +32,7 @@ object DiagnosticsCategory {
         return when {
             text.contains("permiss") && text.contains("negad") && text.contains("bluetooth") -> BLUETOOTH_PERMISSION
             text.contains("lacks permission") && text.contains("bluetooth") -> BLUETOOTH_PERMISSION
+            text.contains("bloqueou") && text.contains("bluetooth") -> BLUETOOTH_PERMISSION
             text.contains("permiss") && text.contains("negad") -> USB_PERMISSION
             text.contains("bluetooth") || text.contains("paread") || text.contains("socket") ||
                 text.contains("rfcomm") -> BLUETOOTH_CONNECT

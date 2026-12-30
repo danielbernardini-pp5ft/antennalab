@@ -104,6 +104,12 @@ class DiagnosticsTest {
             ),
         )
         assertEquals(
+            DiagnosticsCategory.BLUETOOTH_PERMISSION,
+            DiagnosticsCategory.classifyConnectError(
+                "Não foi possível conectar pelo Bluetooth: o Android bloqueou o Bluetooth (detalhe: UID 10037 / PID 1 lacks permission android.permission.BLUETOOTH).",
+            ),
+        )
+        assertEquals(
             DiagnosticsCategory.BLUETOOTH_CONNECT,
             DiagnosticsCategory.classifyConnectError("Não foi possível conectar pelo Bluetooth: recusado"),
         )

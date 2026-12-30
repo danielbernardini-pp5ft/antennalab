@@ -13,6 +13,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import br.org.antennalab.ui.BluetoothTestActivity
+import br.org.antennalab.ui.ConnectionActivity
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -49,6 +50,22 @@ class BluetoothUiTest {
                 device.wait(Until.hasObject(By.textContains("Permitir")), 1_000) ||
                 device.wait(Until.hasObject(By.textContains("Allow")), 1_000)
             assertTrue("A tela deve explicar o estado do Bluetooth no emulador.", expected)
+        }
+    }
+
+    @Test
+    fun telaDeConexaoMostraASecaoDeConexaoBluetooth() {
+        ActivityScenario.launch(ConnectionActivity::class.java).use {
+            waitForText("Conexão Bluetooth com o analizador")
+            waitForText("Atualizar dispositivos Bluetooth pareados")
+            onView(withText("Atualizar dispositivos Bluetooth pareados")).perform(scrollTo(), click())
+            val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            val expected = device.wait(Until.hasObject(By.textContains("Bluetooth não disponível")), 3_000) ||
+                device.wait(Until.hasObject(By.textContains("Bluetooth ligado")), 1_000) ||
+                device.wait(Until.hasObject(By.textContains("Bluetooth desligado")), 1_000) ||
+                device.wait(Until.hasObject(By.textContains("Permissão de Bluetooth")), 1_000) ||
+                device.wait(Until.hasObject(By.textContains("Permitir")), 1_000)
+            assertTrue("A tela Conexão deve explicar o estado do Bluetooth.", expected)
         }
     }
 

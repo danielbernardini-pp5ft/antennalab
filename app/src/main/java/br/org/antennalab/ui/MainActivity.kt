@@ -55,7 +55,7 @@ class MainActivity : AppCompatActivity() {
             controller.isConnected ->
                 "Conectado por USB: ${info?.model ?: "MINI60S/SARK100"}."
             else ->
-                "Desconectado. Abra Conexão para conectar o MINI60S ou usar o simulador."
+                "Desconectado. Abra Conexão para conectar o MINI60S (USB ou Bluetooth) ou usar o simulador."
         }
         connectionText.text = status
         val available = app.updater.availableManifest()

@@ -2,9 +2,12 @@
 
 A partir da versão 0.3.4 o AntennaLab pode conversar com o MINI60S/SARK100 pelo
 módulo Bluetooth opcional (por exemplo HC-06/BC04), usando o perfil SPP (porta
-serial) e o mesmo protocolo PC Link do cabo USB. O teste de conexão fica em
-**Conexão → Teste de conexão Bluetooth com o analizador** e também no assistente
-de conexão, passo 2.
+serial) e o mesmo protocolo PC Link do cabo USB. A partir da 0.3.6 a tela
+**Conexão** tem a seção **Conexão Bluetooth com o analizador (módulo opcional)**
+com os dispositivos já pareados e o botão **Conectar por Bluetooth: <nome>**. A
+tela de teste (**Teste de conexão Bluetooth com o analizador**, que testa os
+pareados com o comando `imp`) fica na mesma seção e também no assistente de
+conexão.
 
 ## Requisitos
 
@@ -18,23 +21,27 @@ de conexão, passo 2.
 - MINI60S em PC Link: SET até `PC Link`, depois DOWN; o LCD deve mostrar
   `Waiting Link`. O aplicativo não entra no PC Link sozinho.
 
-## Como testar
+## Como conectar e testar
 
 1. Ligue o MINI60S e ponha em PC Link (`Waiting Link`).
 2. No Bluetooth do Android, pareie o módulo do analisador (PIN habitual 1234).
-3. No AntennaLab: tela inicial → **Conexão** (ou **Assistente de conexão**, passo 2)
-   → **Teste de conexão Bluetooth com o analizador**.
-4. Leia as instruções e toque em **Verificar dispositivos Bluetooth pareados** ou
-   em **Testar conexão Bluetooth com o analizador**.
-   No Android 12 ou mais novo, o Android pergunta se o AntennaLab pode acessar
-   "dispositivos próximos" (Bluetooth). Permita.
-5. Se houver vários aparelhos pareados, escolha o do módulo na lista
-   (**Testar conexão Bluetooth: <nome>**) ou toque em **Testar conexão Bluetooth
-   com o analizador** para testar todos em sequência até um responder.
-6. O teste abre o socket SPP e envia somente o comando `imp` (leitura; não altera
-   frequência nem estado do analisador). Se o analisador responder, a tela mostra
-   "Conectado por Bluetooth com <nome>: MINI60S/SARK100 (PC Link)" e a conexão
-   fica ativa para Varredura, calibração e resultados, como no cabo USB.
+3. No AntennaLab: tela inicial → **Conexão**. Na seção **Conexão Bluetooth com o
+   analizador (módulo opcional)** toque em **Atualizar dispositivos Bluetooth
+   pareados**. No Android 12 ou mais novo, o Android pergunta se o AntennaLab
+   pode acessar "dispositivos próximos" (Bluetooth). Permita.
+4. Escolha o módulo na lista e toque em **Conectar por Bluetooth: <nome>**. O app
+   abre o socket SPP e envia o comando de leitura `imp` para identificar o
+   analisador. Se ele responder, a tela mostra "Conectado por Bluetooth com
+   <nome>: MINI60S/SARK100 (PC Link)" e a conexão fica ativa para Varredura,
+   calibração e resultados, como no cabo USB.
+5. Para testar todos os pareados em sequência (até um responder), use **Teste de
+   conexão Bluetooth com o analizador** (na tela Conexão ou no assistente de
+   conexão). Na tela de teste, **Verificar dispositivos Bluetooth pareados** e
+   **Testar conexão Bluetooth: <nome>** fazem o mesmo por dispositivo.
+6. Se o aparelho não tem Bluetooth, se falta a permissão ou se o Bluetooth está
+   desligado, a seção na tela Conexão mostra o aviso e o que fazer (botões
+   **Atualizar dispositivos Bluetooth pareados** e **Abrir Bluetooth do Android
+   para parear**).
 
 ## Resultados e o que significam
 
@@ -44,7 +51,9 @@ de conexão, passo 2.
 | "Permissão de Bluetooth negada" | Permita "dispositivos próximos" nas configurações do app (Android 12+). |
 | "Bluetooth desligado" | Ligue o Bluetooth e teste de novo. |
 | "Nenhum dispositivo Bluetooth pareado" | Pareie o módulo no Bluetooth do Android primeiro. |
-| "Não foi possível conectar pelo Bluetooth: ..." | O socket SPP foi recusado ou caiu. Confira se o módulo está ligado e pareado; se o pareamento pedia senha, o PIN habitual é 1234. Se a mensagem citar `lacks permission android.permission.BLUETOOTH`, atualize para a 0.3.5 ou mais nova (a 0.3.4 limitava a permissão legada ao Android 11). |
+| "Não foi possível conectar pelo Bluetooth: o dispositivo pareado recusou ou fechou a conexão SPP (detalhe: read failed...)" | O dispositivo pareado não abriu o perfil SPP (porta serial). Ele pode não ser o módulo do analisador: fones, relógios e outros pareados não respondem ao protocolo do MINI60S/SARK100. Confira se o módulo está ligado e pareado; se o pareamento pedia senha, o PIN habitual é 1234. |
+| "Não foi possível conectar pelo Bluetooth: o Android bloqueou o Bluetooth (detalhe: ... lacks permission ...)" | O Android bloqueou o acesso ao Bluetooth. Permita "dispositivos próximos" nas configurações do app (Android 12+) e use a versão mais recente (0.3.5 ou mais nova). |
+| "Não foi possível conectar pelo Bluetooth: ..." (outros) | O socket SPP foi recusado ou caiu. Confira se o módulo está ligado e pareado; se o pareamento pedia senha, o PIN habitual é 1234. |
 | "O equipamento não respondeu ao teste de protocolo do MINI60S/SARK100..." | O SPP conectou, mas o analisador não respondeu ao `imp`. Confirme o modo PC Link (Waiting Link), se o módulo está no UART do analisador e se o baud do módulo é 57.600. Se o dispositivo pareado for um fone ou outro aparelho, ele não responde ao protocolo. |
 | "Tempo esgotado ao conectar o Bluetooth" | O módulo não completou a conexão em 8 s. Confira se está ligado, no alcance e pareado. |
 

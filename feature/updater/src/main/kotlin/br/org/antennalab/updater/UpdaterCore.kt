@@ -39,7 +39,7 @@ class UpdateChecker(
         val raw = try {
             fetchText(url)
         } catch (exc: Exception) {
-            return UpdateCheckResult.Error("Não foi possível consultar atualizações: ${exc.message ?: "falha de rede"}")
+            return UpdateCheckResult.Error("Não foi possível consultar atualizações: ${describeNetworkError(exc)}")
         }
         val manifest = try {
             parser.parse(raw)
@@ -54,6 +54,25 @@ class UpdateChecker(
         } else {
             UpdateCheckResult.UpToDate(manifest)
         }
+    }
+}
+
+/** Traduz a falha de rede para linguagem simples e mantém o detalhe técnico para o diagnóstico. */
+private fun describeNetworkError(exc: Exception): String {
+    val raw = exc.message ?: exc.javaClass.simpleName
+    val text = raw.lowercase()
+    val technical = "(detalhe: $raw)"
+    return when {
+        exc is java.net.UnknownHostException || text.contains("unable to resolve host") ||
+            text.contains("no address associated") || text.contains("name or service not known") ->
+            "sem conexão com a internet: não foi possível encontrar o servidor de atualizações " +
+                "$technical. Verifique a rede e tente de novo."
+        exc is java.net.SocketTimeoutException || text.contains("timed out") || text.contains("timeout") ->
+            "tempo esgotado ao acessar o servidor de atualizações $technical. Verifique a rede e tente de novo."
+        exc is java.net.ConnectException || text.contains("failed to connect") ||
+            text.contains("connection refused") ->
+            "não foi possível conectar ao servidor de atualizações $technical. Verifique a rede e tente de novo."
+        else -> raw
     }
 }
 
