@@ -49,8 +49,20 @@ ruído de conexão do módulo.
 - Novo teste JVM: o módulo envia o ruído depois do primeiro `imp`; o app
   reenvia o `imp` e identifica o aparelho (comandos `["imp", "imp"]`, banner sem
   "CONNECTED").
-- CI, emuladores e release: a preencher.
-- Teste no POCO F2 Pro (0.3.8): a preencher.
+- CI (run `52990903001`) e 3 emuladores (run `52990902971`, API 31 celular e
+  API 34 celular/tablet): sucesso.
+- Release (run `52991943785`): sucesso; APK `antennalab-0.3.8.apk` com
+  4.782.489 bytes, `versionCode` 10 (número do run), `versionName` 0.3.8,
+  SHA-256 `e7704a9ac29451e3c926badfd9ebef5108ada8d8b476d14e43cf7fc0a20c7335`,
+  assinatura `9c1230c2...` (a mesma das versões anteriores).
+- POCO F2 Pro (0.3.8): atualização pelo app 0.3.6 → 0.3.8 instalada na 2ª
+  tentativa (1ª barrada pelo Play Protect, "O app não foi instalado"; a 2ª
+  passou pelo MIUI Scan, "Passou nos testes de segurança"/"Nenhum risco
+  detectado"). A tela Conexão abriu a seção Bluetooth com 2 pareados e os
+  botões; a conexão com W600_3AFB (fone, não é o analisador) executou o
+  fallback SPP e terminou em 15 s com a mensagem e a dica esperadas (issue #16,
+  criada pelo app e fechada como teste); o simulador conectou ("Conectado ao
+  SIMULADOR...").
 - Falta a confirmação do proprietário do analisador (Samsung SM-G780G) na
   0.3.8: com o ruído filtrado, o `imp` deve retornar o ponto.
 
@@ -64,4 +76,10 @@ ruído de conexão do módulo.
 
 ## 6. Release
 
-A preencher após a publicação da tag `v0.3.8`.
+- Tag `v0.3.8` no commit `6d90774`; run `52991943785` (sucesso).
+- Assets: `antennalab-0.3.8.apk` (4.782.489 bytes), `antennalab-0.3.8.apk.sha256`,
+  `update.json` (versionCode 10, versionName 0.3.8, SHA-256 `e7704a9a...`,
+  publicado em 2026-12-31T15:45:10Z).
+- Baixados e conferidos em `release-0.3.8`; assinatura igual à das versões
+  anteriores (`9c1230c2...`).
+- Issue #15 fechada com a explicação; issue #16 (teste no POCO) fechada.
