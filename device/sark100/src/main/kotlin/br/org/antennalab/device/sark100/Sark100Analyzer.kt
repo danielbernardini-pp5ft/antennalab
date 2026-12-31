@@ -57,30 +57,54 @@ class Sark100Analyzer(
             throw exc
         }
         val banner = bannerText.lines()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && it != Sark100Protocol.PROMPT }
+            .map { normalizeLine(it) }
+            .filter { it.isNotEmpty() && !isModuleNoise(it) }
             .joinToString(" ")
             .take(200)
 
         // Teste de protocolo somente leitura: `imp` mede uma vez, sem alterar frequência/estado.
-        transport.write(Sark100Protocol.commandBytes(Sark100Protocol.impCommand()))
+        val imp = Sark100Protocol.commandBytes(Sark100Protocol.impCommand())
+        transport.write(imp)
         val deadline = System.currentTimeMillis() + commandTimeoutMs
         var probePoint: ProtocolPoint? = null
         var errorText: String? = null
+        var resends = 0
         while (System.currentTimeMillis() < deadline) {
             val remaining = (deadline - System.currentTimeMillis()).coerceAtLeast(1)
             val line = transport.readLine(remaining) ?: break
-            when (val classified = Sark100Protocol.classify(line)) {
+            val normalized = normalizeLine(line)
+            if (normalized.isEmpty()) continue
+            when (val classified = Sark100Protocol.classify(normalized)) {
                 is ResponseLine.Point -> {
                     probePoint = classified.point
                     break
                 }
-                is ResponseLine.Error, is ResponseLine.UnknownCommand -> {
-                    errorText = (classified as? ResponseLine.Error)?.text
-                        ?: (classified as ResponseLine.UnknownCommand).text
+                is ResponseLine.Error -> {
+                    errorText = classified.text
                     break
                 }
-                is ResponseLine.Prompt -> break
+                is ResponseLine.UnknownCommand -> {
+                    if (isModuleNoise(classified.text) && resends < 2) {
+                        // Ruído do módulo Bluetooth: ele envia "+CONNECTED" ao UART do analisador
+                        // quando o celular conecta, e o analisador responde
+                        // "Command <+CONNECTED> not found". Reenvia o `imp` e continua lendo.
+                        resends++
+                        resendImp(imp)
+                        continue
+                    }
+                    errorText = classified.text
+                    break
+                }
+                is ResponseLine.Prompt -> {
+                    // O prompt pode ser o fim de uma resposta anterior (ruído). Se o `imp`
+                    // ainda não teve resposta, reenvia e continua até o tempo limite.
+                    if (resends < 2) {
+                        resends++
+                        resendImp(imp)
+                        continue
+                    }
+                    break
+                }
                 else -> {}
             }
         }
@@ -100,6 +124,35 @@ class Sark100Analyzer(
             simulated = simulated,
         )
         return currentInfo
+    }
+
+    /** Remove os prompts ">>" que podem vir juntos na mesma linha. */
+    private fun normalizeLine(raw: String): String =
+        raw.trim()
+            .removePrefix(Sark100Protocol.PROMPT)
+            .removeSuffix(Sark100Protocol.PROMPT)
+            .trim()
+
+    /**
+     * Ruído de conexão que alguns módulos Bluetooth SPP (HC-06/BC04) enviam ao UART do
+     * analisador quando o celular conecta. O analisador responde "Command <+CONNECTED> not found".
+     */
+    private fun isModuleNoise(text: String): Boolean {
+        val lower = text.lowercase()
+        return lower == "connected" || lower == "+connected" ||
+            lower == "disconnected" || lower == "+disconnected" ||
+            lower.contains("command <+connected") || lower.contains("command <connected") ||
+            lower.contains("command <+disconnected") || lower.contains("command <disconnected")
+    }
+
+    private fun resendImp(command: ByteArray) {
+        try {
+            Thread.sleep(120)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+        transport.drain()
+        transport.write(command)
     }
 
     override fun scan(

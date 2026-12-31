@@ -6,6 +6,7 @@ import br.org.antennalab.domain.DeviceInfo
 import br.org.antennalab.transport.BluetoothSppTransport
 import br.org.antennalab.transport.SppSocket
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -101,6 +102,42 @@ class BluetoothSppTransportTest {
             assertTrue(info.identified)
             assertTrue(info.banner, info.banner.contains("SARK SWR Analyzer V05"))
             assertEquals(listOf("imp"), commands)
+        } finally {
+            analyzer.close()
+        }
+    }
+
+    @Test
+    fun identifyIgnoresBluetoothModuleConnectedNoise() {
+        val socket = FakeSppSocket()
+        val commands = ArrayList<String>()
+        Thread {
+            try {
+                // O módulo HC-06 avisa o analisador "+CONNECTED" quando o celular conecta;
+                // o analisador responde "Command <+CONNECTED> not found".
+                val first = socket.readLine()
+                commands.add(first)
+                socket.send(">> Command <+CONNECTED> not found >>\r\n>>\r\n")
+                val second = socket.readLine()
+                commands.add(second)
+                if (second == "imp") socket.send("1.20,50,0,50\r\n>>\r\n")
+            } catch (_: Exception) {
+            }
+        }.apply { isDaemon = true }.start()
+        val transport = BluetoothSppTransport({ listOf(socket) }, connectTimeoutMs = 1_000)
+        val analyzer = Sark100Analyzer(
+            transport = transport,
+            identifyTimeoutMs = 300,
+            commandTimeoutMs = 2_000,
+            pointTimeoutMs = 1_500,
+            simulated = false,
+            extraDeviceInfo = DeviceInfo(model = "MINI60S/SARK100 (PC Link)"),
+        )
+        try {
+            val info = analyzer.identify()
+            assertTrue(info.identified)
+            assertFalse(info.banner.contains("CONNECTED"))
+            assertEquals(listOf("imp", "imp"), commands)
         } finally {
             analyzer.close()
         }

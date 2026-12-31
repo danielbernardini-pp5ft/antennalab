@@ -1,5 +1,9 @@
 # Relatório da versão 0.3.7 — fallback de conexão Bluetooth SPP e tempo limite maior
 
+> **Nota:** a 0.3.7 não teve release separada; as mudanças foram incorporadas
+> na 0.3.8 (`docs/RELATORIO-0.3.8.md`), junto com a correção do ruído
+> "+CONNECTED" do módulo Bluetooth.
+
 ## 1. Resumo
 
 A 0.3.7 corrige as falhas de conexão Bluetooth relatadas pelo aparelho do

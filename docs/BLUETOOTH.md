@@ -69,6 +69,15 @@ tenta em sequência, até um conectar, com tempo total de 15 s:
 
 Se todos falharem, a mensagem mostra o detalhe técnico da última tentativa.
 
+## Ruído "+CONNECTED" do módulo (0.3.8)
+
+Alguns módulos Bluetooth SPP (HC-06/BC04) enviam "+CONNECTED" ao UART do
+analisador quando o celular conecta. O analisador responde
+`>> Command <+CONNECTED> not found >>`. Desde a 0.3.8 o aplicativo descarta
+esse ruído e, se necessário, reenvia o comando `imp` (até 2 vezes) para
+identificar o analisador. A resposta real ao `imp` é um ponto `SWR,R,X,Z`
+(por exemplo `1.20,50,0,50`).
+
 ## Limites
 
 - O Bluetooth do MINI60S não foi testado em unidade física. O transporte SPP,
