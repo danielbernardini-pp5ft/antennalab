@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 
 /**
  * Teste instrumentado da tela de conexão Bluetooth no emulador.
- * O emulador não tem módulo Bluetooth do MINI60S; o teste verifica a tela e o
+ * O emulador não tem o Bluetooth do MINI60S; o teste verifica a tela e o
  * caminho de "Bluetooth indisponível" sem travar. NÃO comprova hardware real.
  */
 @RunWith(AndroidJUnit4::class)
@@ -60,7 +60,7 @@ class BluetoothUiTest {
     @Test
     fun telaDeConexaoMostraASecaoDeConexaoBluetooth() {
         ActivityScenario.launch(ConnectionActivity::class.java).use {
-            onView(withText("Conexão Bluetooth com o analizador (módulo opcional)")).perform(scrollTo())
+            onView(withText("Conexão Bluetooth com o analizador")).perform(scrollTo())
             onView(withText("Atualizar dispositivos Bluetooth pareados")).perform(scrollTo())
             val states = listOf(
                 "Bluetooth não disponível",

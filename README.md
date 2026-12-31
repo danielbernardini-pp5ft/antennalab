@@ -7,7 +7,7 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
 
 ## Estado
 
-- **Versão atual:** `0.3.8` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
+- **Versão atual:** `0.3.9` — release em https://github.com/danielbernardini-pp5ft/antennalab/releases
 - **Fase 1** concluída: [`docs/RELATORIO-FASE-1.md`](docs/RELATORIO-FASE-1.md)
 - **Fase 2** concluída: [`docs/RELATORIO-FASE-2.md`](docs/RELATORIO-FASE-2.md)
 - **Missão 0.2** (diagnóstico remoto completo, compatibilidade e guia do proprietário):
@@ -20,7 +20,7 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
   [`docs/RELATORIO-0.3.2.md`](docs/RELATORIO-0.3.2.md)
 - **Versão 0.3.3** (corrige envio duplicado no envio automático; validada no POCO F2 Pro com o simulador):
   [`docs/RELATORIO-0.3.3.md`](docs/RELATORIO-0.3.3.md)
-- **Versão 0.3.4** (teste de conexão Bluetooth com o analisador; módulo Bluetooth opcional):
+- **Versão 0.3.4** (teste de conexão Bluetooth com o analisador; Bluetooth integrado do MINI60S):
   [`docs/RELATORIO-0.3.4.md`](docs/RELATORIO-0.3.4.md)
 - **Versão 0.3.5** (permissão Bluetooth em Android 12+ e categorias Bluetooth no Worker):
   [`docs/RELATORIO-0.3.5.md`](docs/RELATORIO-0.3.5.md)
@@ -28,8 +28,10 @@ Projeto independente do VNA Acessível. Nenhum arquivo dos projetos anteriores �
   [`docs/RELATORIO-0.3.6.md`](docs/RELATORIO-0.3.6.md)
 - **Versão 0.3.7** (fallback de conexão Bluetooth SPP e tempo limite de 15 s; incorporada na 0.3.8):
   [`docs/RELATORIO-0.3.7.md`](docs/RELATORIO-0.3.7.md)
-- **Versão 0.3.8** (correção do ruído "+CONNECTED" do módulo Bluetooth na identificação):
+- **Versão 0.3.8** (correção do ruído "+CONNECTED" do Bluetooth na identificação):
   [`docs/RELATORIO-0.3.8.md`](docs/RELATORIO-0.3.8.md)
+- **Versão 0.3.9** (conceito corrigido: o MINI60S tem Bluetooth integrado ao aparelho; textos e documentos ajustados):
+  [`docs/RELATORIO-0.3.9.md`](docs/RELATORIO-0.3.9.md)
 
 O MINI60S físico não está disponível no desenvolvimento. Driver, protocolo e
 simulador são testados de forma automatizada; **isso não comprova o
@@ -39,7 +41,7 @@ proprietário do analisador, em celulares e tablets Android próprios.
 ## Guias principais
 
 - [`docs/GUIA-PROPRIETARIO-MINI60S.md`](docs/GUIA-PROPRIETARIO-MINI60S.md) — passo a passo para instalar, conectar, diagnosticar, calibrar, varrer e enviar relatórios.
-- [`docs/BLUETOOTH.md`](docs/BLUETOOTH.md) — teste de conexão Bluetooth com o analisador (módulo Bluetooth opcional), requisitos, resultados e limites.
+- [`docs/BLUETOOTH.md`](docs/BLUETOOTH.md) — teste de conexão Bluetooth com o analisador (Bluetooth integrado do MINI60S), requisitos, resultados e limites.
 - [`docs/ASSISTENTES.md`](docs/ASSISTENTES.md) — assistentes de conexão (5 passos) e de calibração (7 passos), limites e testes.
 - [`docs/INSTALACAO.md`](docs/INSTALACAO.md) — instalação, TalkBack, simulador e uso com o MINI60S.
 - [`docs/COMPATIBILIDADE.md`](docs/COMPATIBILIDADE.md) — matriz do que foi testado e do que está pendente.
@@ -90,7 +92,7 @@ cd infra/diagnostics-relay && node --test
 ## Limites conhecidos
 
 - O MINI60S físico não foi testado; driver e simulador não comprovam o hardware.
-- A conexão Bluetooth exige um MINI60S com o módulo Bluetooth opcional (HC-06/BC04 ou similar), pareado no Android (PIN habitual 1234); o modo PC Link continua manual. O transporte SPP foi testado com socket falso (JVM) e a tela no emulador, mas não com um módulo Bluetooth físico. Veja `docs/BLUETOOTH.md`.
+- A conexão Bluetooth usa o Bluetooth integrado do MINI60S (perfil SPP), pareado no Android (se pedir PIN, consulte o manual do aparelho); o modo PC Link continua manual. O transporte SPP foi testado com socket falso (JVM) e a tela no emulador, mas não com o MINI60S físico. Veja `docs/BLUETOOTH.md`.
 - O protocolo não fornece sinal de reatância, S11 complexo, S21, bateria ou SD, e não tem comando de calibração: o assistente de calibração orienta o menu do próprio MINI60S e confere o resultado; o app não calibra o aparelho.
 - O Worker de diagnóstico e o GitHub App estão implantados; o endpoint de produção está ativo nas builds oficiais a partir da 0.3.1. Alterações no Worker ainda exigem deploy manual pelas contas do mantenedor (`docs/DEPLOY-WORKER.md` e `docs/GITHUB-APP.md`).
 - A revisão manual com TalkBack em aparelho real ainda é recomendada.

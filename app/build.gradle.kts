@@ -14,9 +14,9 @@ fun configValue(property: String, envName: String): String? =
         ?: System.getenv(envName)?.trim()?.takeIf { it.isNotEmpty() }
 val updateManifestUrl = configValue("antennalabUpdateUrl", "ANTENNALAB_UPDATE_URL") ?: defaultUpdateManifestUrl
 val diagnosticsEndpoint = configValue("antennalabDiagnosticsUrl", "ANTENNALAB_DIAGNOSTICS_URL") ?: ""
-val appVersionCode = (project.findProperty("antennalabVersionCode") as String?)?.toIntOrNull() ?: 11
+val appVersionCode = (project.findProperty("antennalabVersionCode") as String?)?.toIntOrNull() ?: 12
 val appVersionName = (project.findProperty("antennalabVersionName") as String?)?.trim()?.takeIf { it.isNotEmpty() }
-    ?: "0.3.8"
+    ?: "0.3.9"
 val buildDate = (project.findProperty("antennalabBuildDate") as String?)?.trim()?.takeIf { it.isNotEmpty() }
     ?: Instant.now().toString()
 

@@ -111,18 +111,19 @@ class ConnectionActivity : AppCompatActivity() {
                 "cabo USB do MINI60S ao celular. O aplicativo não consegue entrar no PC Link sozinho.",
         )
         screen.addText(
-            "Se o seu MINI60S tem o módulo Bluetooth opcional, use a seção Conexão Bluetooth com o analizador " +
-                "abaixo. O pareamento é feito no Bluetooth do Android e o modo PC Link continua manual.",
+            "O MINI60S tem Bluetooth integrado ao aparelho. Para conectar sem cabo, use a seção Conexão " +
+                "Bluetooth com o analizador abaixo. O pareamento é feito no Bluetooth do Android e o modo PC " +
+                "Link continua manual.",
         )
         usbSupportView = screen.addText("", focusable = true)
         screen.addButton("Abrir assistente de conexão (passo a passo)") {
             startActivity(Intent(this, ConnectionAssistantActivity::class.java))
         }
         screen.addButton("Conectar simulador (sem hardware)") { connectSimulator() }
-        screen.addHeading("Conexão Bluetooth com o analizador (módulo opcional)")
+        screen.addHeading("Conexão Bluetooth com o analizador")
         screen.addText(
-            "Ligue o Bluetooth do Android e pareie o módulo Bluetooth do MINI60S (PIN habitual 1234; consulte " +
-                "o manual do módulo). Depois escolha o dispositivo pareado abaixo. O MINI60S precisa estar em " +
+            "Ligue o Bluetooth do Android e pareie o MINI60S no Bluetooth do Android (se pedir PIN, consulte " +
+                "o manual do aparelho). Depois escolha o dispositivo pareado abaixo. O MINI60S precisa estar em " +
                 "PC Link (LCD mostrando Waiting Link).",
         )
         bluetoothSupportView = screen.addText("", focusable = true, liveRegion = true)
@@ -299,8 +300,8 @@ class ConnectionActivity : AppCompatActivity() {
             emptyList()
         }
         bluetoothSupportView.text = if (bluetoothDevices.isEmpty()) {
-            "Bluetooth ligado. Nenhum dispositivo Bluetooth pareado. Pareie o módulo Bluetooth do analisador no " +
-                "Bluetooth do Android (PIN habitual 1234) e toque em Atualizar dispositivos Bluetooth pareados."
+            "Bluetooth ligado. Nenhum dispositivo Bluetooth pareado. Pareie o MINI60S no Bluetooth do Android " +
+                "(se pedir PIN, consulte o manual do aparelho) e toque em Atualizar dispositivos Bluetooth pareados."
         } else {
             "Bluetooth ligado. ${bluetoothDevices.size} dispositivo(s) pareado(s). Escolha o dispositivo do " +
                 "analisador abaixo ou toque em Teste de conexão Bluetooth com o analizador."
@@ -348,7 +349,7 @@ class ConnectionActivity : AppCompatActivity() {
                 !AndroidBluetooth.isEnabled(this) ->
                     "Bluetooth desligado. Ligue o Bluetooth no Android e tente de novo."
                 bluetoothDevices.isEmpty() ->
-                    "Nenhum dispositivo Bluetooth pareado. Pareie o módulo Bluetooth do analisador no Bluetooth do Android."
+                    "Nenhum dispositivo Bluetooth pareado. Pareie o MINI60S no Bluetooth do Android."
                 else ->
                     "${bluetoothDevices.size} dispositivo(s) Bluetooth pareado(s). Toque em Conectar por Bluetooth para conectar o analisador."
             },

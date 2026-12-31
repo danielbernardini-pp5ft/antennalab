@@ -19,7 +19,7 @@ import java.io.PipedOutputStream
 /**
  * Testes do transporte Bluetooth SPP com um socket falso (pipes em memória).
  * Eles validam o transporte e o protocolo PC Link sobre ele; NÃO usam hardware
- * Bluetooth real nem comprovam o módulo do MINI60S.
+ * Bluetooth real nem comprovam o Bluetooth do MINI60S.
  */
 class BluetoothSppTransportTest {
 
@@ -113,7 +113,7 @@ class BluetoothSppTransportTest {
         val commands = ArrayList<String>()
         Thread {
             try {
-                // O módulo HC-06 avisa o analisador "+CONNECTED" quando o celular conecta;
+                // O Bluetooth integrado do MINI60S avisa o analisador "+CONNECTED" quando o celular conecta;
                 // o analisador responde "Command <+CONNECTED> not found".
                 val first = socket.readLine()
                 commands.add(first)
@@ -210,7 +210,7 @@ class BluetoothSppTransportTest {
         } catch (exc: TransportException) {
             val message = exc.message.orEmpty()
             assertTrue(message, message.contains("recusou ou fechou a conexão SPP"))
-            assertTrue(message, message.contains("módulo Bluetooth do analisador"))
+            assertTrue(message, message.contains("Bluetooth do MINI60S"))
             assertTrue(message, message.contains("(detalhe: read failed"))
         }
         val denied = FakeSppSocket().apply {

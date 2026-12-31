@@ -1,4 +1,5 @@
 # Relatório da versão 0.3.7 — fallback de conexão Bluetooth SPP e tempo limite maior
+> **Nota (0.3.9):** o MINI60S tem Bluetooth integrado ao aparelho; onde se lê "módulo Bluetooth opcional", leia "Bluetooth integrado do MINI60S".
 
 > **Nota:** a 0.3.7 não teve release separada; as mudanças foram incorporadas
 > na 0.3.8 (`docs/RELATORIO-0.3.8.md`), junto com a correção do ruído

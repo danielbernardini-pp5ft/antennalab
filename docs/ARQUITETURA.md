@@ -32,8 +32,8 @@ app Android (br.org.antennalab)
 ## Fluxo de uma varredura
 
 1. `ConnectionActivity` pede permissão USB ao Android e abre a porta serial
-   (57600 8N1) via `UsbSerialTransport`, ou conecta ao simulador. Para o módulo
-   Bluetooth opcional, `BluetoothTestActivity` pede `BLUETOOTH_CONNECT` (Android 12+)
+   (57600 8N1) via `UsbSerialTransport`, ou conecta ao simulador. Para o
+   Bluetooth integrado do MINI60S, `BluetoothTestActivity` pede `BLUETOOTH_CONNECT` (Android 12+)
    e abre o socket SPP via `BluetoothSppTransport`/`AndroidBluetooth`.
 2. `LabController` executa `Sark100Analyzer.identify()` (lê banner, envia `imp`).
 3. `SweepActivity` valida faixa/passo, calcula pontos e chama `scan`.
@@ -88,7 +88,7 @@ app Android (br.org.antennalab)
 - USB serial com `usb-serial-for-android` 3.8.1 (FTDI, CH340, CP210x, PL2303,
   CDC-ACM).
 - Bluetooth clássico SPP (RFCOMM, `00001101-0000-1000-8000-00805F9B34FB`) para o
-  módulo Bluetooth opcional do MINI60S; `BLUETOOTH_CONNECT` no Android 12+ e
+  Bluetooth integrado do MINI60S; `BLUETOOTH_CONNECT` no Android 12+ e
   `BLUETOOTH`/`BLUETOOTH_ADMIN` até Android 11; sem BLE; sem pareamento pelo app.
 - JobScheduler para atualização e diagnóstico (sem WorkManager).
 - Sem token do GitHub no APK; GitHub App + Worker como intermediários.

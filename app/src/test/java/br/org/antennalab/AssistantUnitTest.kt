@@ -61,7 +61,8 @@ class AssistantUnitTest {
             DiagnosticsCategory.BLUETOOTH_CONNECT,
             "Falha ao conectar pelo Bluetooth.",
         )
-        assertTrue(bluetooth.contains("1234"))
+        assertTrue(bluetooth.contains("Bluetooth do MINI60S"))
+        assertTrue(bluetooth.contains("PIN"))
         assertTrue(bluetooth.contains("pareado", ignoreCase = true))
 
         val other = ConnectionAssistant.tipFor("usb_connect", "falha qualquer")

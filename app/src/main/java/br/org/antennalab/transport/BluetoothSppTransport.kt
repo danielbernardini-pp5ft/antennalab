@@ -27,10 +27,10 @@ interface SppSocket {
 
 /**
  * Transporte Bluetooth SPP (perfil de porta serial, UUID 00001101-...-00805F9B34FB)
- * para o MINI60S/SARK100 com módulo Bluetooth opcional (HC-06/BC04 e similares).
+ * para o MINI60S/SARK100 com Bluetooth integrado (perfil SPP).
  *
- * O módulo Bluetooth é transparente: entrega os mesmos bytes do UART do aparelho
- * (57600 8N1 configurados no módulo); por isso o protocolo é o mesmo PC Link do cabo
+ * O Bluetooth do MINI60S é transparente: entrega os mesmos bytes do UART do aparelho
+ * (57600 8N1 no UART do analisador); por isso o protocolo é o mesmo PC Link do cabo
  * USB e o parâmetro baudRate de [open] não é usado aqui.
  *
  * A leitura roda em uma thread dedicada e enfileira linhas completas (terminadas em \n),
@@ -74,7 +74,7 @@ class BluetoothSppTransport(
         if (candidates.isEmpty()) {
             throw TransportException(
                 "Não foi possível preparar a conexão Bluetooth com este dispositivo pareado. " +
-                    "Confirme se o módulo está pareado e ligado e tente de novo.",
+                    "Confirme se o MINI60S está pareado e ligado e tente de novo.",
             )
         }
         val s = connectFirst(candidates)
@@ -108,9 +108,9 @@ class BluetoothSppTransport(
         if (lastFailure == null || System.currentTimeMillis() >= deadline) {
             throw TransportException(
                 "Tempo esgotado ao conectar o Bluetooth ($connectTimeoutMs ms). Verifique se o analisador está " +
-                    "ligado, se o módulo Bluetooth está pareado com o Android, se o LCD mostra Waiting Link (PC Link) " +
-                    "e se o módulo não está conectado a outro celular ou computador (alguns módulos aceitam só uma " +
-                    "conexão por vez).",
+                    "ligado, se o Bluetooth do MINI60S está pareado com o Android, se o LCD mostra Waiting Link " +
+                    "(PC Link) e se o MINI60S não está conectado a outro celular ou computador (o Bluetooth do " +
+                    "MINI60S aceita só uma conexão por vez).",
             )
         }
         throw TransportException(
@@ -173,7 +173,7 @@ class BluetoothSppTransport(
     }
 
     /**
-     * O firmware do SARK100/MINI60S envia o prompt ">>". Alguns módulos Bluetooth o entregam
+     * O firmware do SARK100/MINI60S envia o prompt ">>". O Bluetooth do aparelho pode entregá-lo
      * sem CR/LF; nesse caso ele é emitido como linha assim que aparece no fim do buffer.
      */
     private fun emitPromptIfPresent(line: ByteArrayOutputStream) {
@@ -285,14 +285,14 @@ class BluetoothSppTransport(
                 text.contains("broken pipe") || text.contains("connection reset") ||
                 text.contains("connection refused") || text.contains("recusad") ->
                 "o dispositivo pareado recusou ou fechou a conexão SPP $technical. Verifique se ele é o " +
-                    "módulo Bluetooth do analisador: fones, relógios e outros dispositivos pareados não " +
+                    "Bluetooth do MINI60S: fones, relógios e outros dispositivos pareados não " +
                     "respondem ao protocolo do MINI60S/SARK100."
             text.contains("timed out") || text.contains("timeout") ->
-                "tempo esgotado ao conectar o dispositivo pareado $technical. Verifique se o módulo está " +
+                "tempo esgotado ao conectar o dispositivo pareado $technical. Verifique se o MINI60S está " +
                     "ligado e pareado e se o LCD mostra Waiting Link (PC Link)."
             else ->
-                "$detail. Confirme se o módulo está ligado e pareado com o Android; se o pareamento pedia " +
-                    "senha, o PIN habitual dos módulos HC-06 é 1234."
+                "$detail. Confirme se o MINI60S está ligado e pareado com o Android; se o pareamento pedir " +
+                    "senha (PIN), consulte o manual do MINI60S."
         }
     }
 

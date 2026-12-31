@@ -137,7 +137,7 @@ class LabController(private val app: AntennaLabApp) {
 
     /**
      * Conecta por Bluetooth SPP (perfil de porta serial) a um dispositivo já pareado no Android.
-     * O módulo Bluetooth do MINI60S é opcional e fala o mesmo protocolo PC Link do cabo USB.
+     * O Bluetooth do MINI60S é integrado ao aparelho e fala o mesmo protocolo PC Link do cabo USB.
      */
     fun connectBluetooth(device: BluetoothDevice, onDone: (DeviceInfo?, String?) -> Unit) {
         Thread {

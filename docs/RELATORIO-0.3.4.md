@@ -1,4 +1,5 @@
 # Relatório da versão 0.3.4 — teste de conexão Bluetooth com o analisador
+> **Nota (0.3.9):** o MINI60S tem Bluetooth integrado ao aparelho; onde se lê "módulo Bluetooth opcional", leia "Bluetooth integrado do MINI60S".
 
 ## 1. Resumo
 

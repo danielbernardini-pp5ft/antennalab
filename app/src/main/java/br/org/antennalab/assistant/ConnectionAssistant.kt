@@ -58,10 +58,11 @@ object ConnectionAssistant {
                     "Se a janela não aparecer, abra Configurações do Android > Aplicativos > AntennaLab > " +
                     "Permissões e permita Dispositivos próximos; depois teste de novo."
             category == DiagnosticsCategory.BLUETOOTH_CONNECT ->
-                "O Bluetooth não completou a conexão. Confirme que o analisador está ligado, que o módulo " +
-                    "Bluetooth está pareado no Android (PIN habitual 1234) e que o MINI60S está em PC Link " +
-                    "(Waiting Link). Outros dispositivos pareados, como fones, não respondem ao protocolo. " +
-                    "Se o seu MINI60S não tem módulo Bluetooth, use o cabo USB com OTG."
+                "O Bluetooth não completou a conexão. Confirme que o analisador está ligado, que o Bluetooth " +
+                    "do MINI60S está pareado no Android e que o MINI60S está em PC Link (Waiting Link). " +
+                    "Outros dispositivos pareados, como fones, não respondem ao protocolo. Se o Bluetooth não " +
+                    "conectar, use o cabo USB com OTG. Se o Android pedir PIN no pareamento, consulte o manual " +
+                    "do MINI60S."
             category == DiagnosticsCategory.USB_PERMISSION ||
                 (text.contains("permiss") && text.contains("negad")) ->
                 "A permissão USB é obrigatória. Toque em Permitir ou OK na janela do Android. " +

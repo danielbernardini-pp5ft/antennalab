@@ -16,7 +16,7 @@ import java.util.UUID
 
 /**
  * Acesso ao Bluetooth clássico do Android (perfil SPP) para o MINI60S/SARK100
- * com módulo Bluetooth opcional (HC-06/BC04 e similares).
+ * com Bluetooth integrado ao aparelho.
  *
  * O pareamento é feito pelo usuário nas configurações do Android; este código apenas
  * lista os dispositivos já pareados e abre o socket SPP. Não coleta o endereço MAC.
@@ -101,8 +101,8 @@ object AndroidBluetooth {
                     }
                     sockets += wrapSocket(socket)
                 }
-                // 1) SPP seguro (UUID padrão). 2) SPP sem autenticação: ajuda em módulos pareados sem PIN.
-                // 3) Canal RFCOMM 1: módulos SPP clones antigos (HC-05/HC-06) que não respondem ao SDP.
+                // 1) SPP seguro (UUID padrão). 2) SPP sem autenticação: ajuda quando o pareamento não usa PIN.
+                // 3) Canal RFCOMM 1: aparelhos SPP antigos (como o Bluetooth integrado do MINI60S) que não respondem ao SDP.
                 add { device.createRfcommSocketToServiceRecord(SPP_UUID) }
                 add { device.createInsecureRfcommSocketToServiceRecord(SPP_UUID) }
                 add { rfcommChannelOne(device) ?: throw IllegalStateException("canal RFCOMM 1 indisponível") }
@@ -136,7 +136,7 @@ object AndroidBluetooth {
     }
 
     /**
-     * Fallback para módulos SPP sem SDP. O método não faz parte do SDK público; se não existir
+     * Fallback para aparelhos SPP sem SDP. O método não faz parte do SDK público; se não existir
      * ou for bloqueado no aparelho, retorna null e o fallback é ignorado.
      */
     private fun rfcommChannelOne(device: BluetoothDevice): BluetoothSocket? = try {
@@ -151,7 +151,7 @@ object AndroidBluetooth {
         "transporte" to "Bluetooth (SPP/RFCOMM)",
         "perfil_spp" to SPP_UUID.toString(),
         "pareado" to "sim (lista de dispositivos pareados do Android)",
-        "baud_modulo" to "57600 8N1 no UART do módulo; o SPP não usa baud",
+        "baud_uart" to "57600 8N1 no UART do analisador; o SPP não usa baud",
         "timeouts_ms" to "conexão 15000 (total das tentativas), identificação 1500, comando 3000, ponto 4000",
         "metodos" to "SPP seguro, SPP sem autenticação, canal RFCOMM 1 (quando disponível)",
         "endereco_mac" to "não coletado",

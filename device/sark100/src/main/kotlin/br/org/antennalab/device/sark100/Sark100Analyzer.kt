@@ -85,7 +85,7 @@ class Sark100Analyzer(
                 }
                 is ResponseLine.UnknownCommand -> {
                     if (isModuleNoise(classified.text) && resends < 2) {
-                        // Ruído do módulo Bluetooth: ele envia "+CONNECTED" ao UART do analisador
+                        // Ruído do Bluetooth integrado do MINI60S: ele envia "+CONNECTED" ao UART do analisador
                         // quando o celular conecta, e o analisador responde
                         // "Command <+CONNECTED> not found". Reenvia o `imp` e continua lendo.
                         resends++
@@ -134,8 +134,8 @@ class Sark100Analyzer(
             .trim()
 
     /**
-     * Ruído de conexão que alguns módulos Bluetooth SPP (HC-06/BC04) enviam ao UART do
-     * analisador quando o celular conecta. O analisador responde "Command <+CONNECTED> not found".
+     * Ruído de conexão que o Bluetooth integrado do MINI60S envia ao UART do analisador
+     * quando o celular conecta. O analisador responde "Command <+CONNECTED> not found".
      */
     private fun isModuleNoise(text: String): Boolean {
         val lower = text.lowercase()

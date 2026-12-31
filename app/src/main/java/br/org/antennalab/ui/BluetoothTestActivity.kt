@@ -16,7 +16,7 @@ import br.org.antennalab.domain.DeviceInfo
 import br.org.antennalab.transport.AndroidBluetooth
 
 /**
- * Teste de conexão Bluetooth (perfil SPP) com o MINI60S/SARK100 com módulo Bluetooth opcional.
+ * Teste de conexão Bluetooth (perfil SPP) com o MINI60S/SARK100 (Bluetooth integrado ao aparelho).
  *
  * O pareamento é feito pelo usuário no Bluetooth do Android e o modo PC Link é sempre manual.
  * O teste lista os dispositivos já pareados e envia o mesmo comando somente leitura `imp`
@@ -47,16 +47,16 @@ class BluetoothTestActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         screen = ScreenBuilder(this, "Conexão Bluetooth com o analizador")
         screen.addText(
-            "O MINI60S pode ter um módulo Bluetooth opcional (por exemplo HC-06/BC04). O aplicativo usa o " +
-                "perfil SPP (porta serial) para falar o mesmo protocolo PC Link do cabo USB. O pareamento é " +
-                "feito no Bluetooth do Android e o modo PC Link continua manual no aparelho.",
+            "O MINI60S tem Bluetooth integrado ao aparelho. O aplicativo usa o perfil SPP (porta serial) " +
+                "para falar o mesmo protocolo PC Link do cabo USB. O pareamento é feito no Bluetooth do " +
+                "Android e o modo PC Link continua manual no aparelho.",
             focusable = true,
         )
         screen.addText(
             "Antes de testar: 1) ligue o analisador e ponha em PC Link (SET até PC Link, depois DOWN; o LCD " +
-                "deve mostrar Waiting Link). 2) No Bluetooth do Android, pareie o módulo do analisador (o PIN " +
-                "habitual é 1234; consulte o manual do módulo). 3) Volte e toque em Testar conexão Bluetooth " +
-                "com o analizador ou escolha um dispositivo na lista.",
+                "deve mostrar Waiting Link). 2) No Bluetooth do Android, pareie o MINI60S (se pedir PIN, " +
+                "consulte o manual do aparelho). 3) Volte e toque em Testar conexão Bluetooth com o " +
+                "analizador ou escolha um dispositivo na lista.",
             focusable = true,
         )
         screen.addButton("Testar conexão Bluetooth com o analizador") { testAll() }
@@ -142,8 +142,8 @@ class BluetoothTestActivity : AppCompatActivity() {
         renderList()
         screen.setStatus(
             if (devices.isEmpty()) {
-                "Nenhum dispositivo Bluetooth pareado. Pareie o módulo Bluetooth do analisador no Bluetooth " +
-                    "do Android (PIN habitual 1234), ponha o MINI60S em PC Link e toque de novo."
+                "Nenhum dispositivo Bluetooth pareado. Pareie o MINI60S no Bluetooth do Android (se pedir PIN, " +
+                    "consulte o manual do aparelho), ponha o MINI60S em PC Link e toque de novo."
             } else {
                 "${devices.size} dispositivo(s) Bluetooth pareado(s). Escolha um dispositivo na lista ou " +
                     "toque em Testar conexão Bluetooth com o analizador."
@@ -185,8 +185,8 @@ class BluetoothTestActivity : AppCompatActivity() {
             devices = emptyList()
             renderList()
             screen.setStatus(
-                "Nenhum dispositivo Bluetooth pareado. Pareie o módulo Bluetooth do analisador no Bluetooth " +
-                    "do Android (PIN habitual 1234), ponha o MINI60S em PC Link e toque de novo.",
+                "Nenhum dispositivo Bluetooth pareado. Pareie o MINI60S no Bluetooth do Android (se pedir PIN, " +
+                    "consulte o manual do aparelho), ponha o MINI60S em PC Link e toque de novo.",
             )
             return
         }
