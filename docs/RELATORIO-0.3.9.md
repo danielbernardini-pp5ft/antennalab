@@ -56,9 +56,21 @@ pareados, abrindo o socket SPP e identificando o analisador com o comando
 
 ## 4. Testes
 
-- `./gradlew test :app:compileDebugAndroidTestKotlin`: a preencher.
-- CI, emuladores e release: a preencher.
-- POCO F2 Pro (0.3.9): a preencher.
+- `./gradlew test :app:compileDebugAndroidTestKotlin`: BUILD SUCCESSFUL (local).
+- CI (run `52997992901`) e 3 emuladores (run `52997992902`, API 31 celular e
+  API 34 celular/tablet): sucesso.
+- Release (run `53000713336`): sucesso; APK `antennalab-0.3.9.apk` com
+  4.782.153 bytes, `versionCode` 11 (número do run), `versionName` 0.3.9,
+  SHA-256 `0ffed0517fd3574739e384317e7c58938f0f879f78f6bab87b7547b768b9a30f`,
+  assinatura `9c1230c2...` (a mesma das versões anteriores).
+- POCO F2 Pro (0.3.9): atualização pelo app 0.3.8 → 0.3.9 instalada na 2ª
+  tentativa (1ª barrada pelo Play Protect, "O app não foi instalado"; a 2ª
+  passou pelo MIUI Scan, "Passou nos testes de segurança"/"Nenhum risco
+  detectado"). A tela Conexão mostrou "O MINI60S tem Bluetooth integrado ao
+  aparelho...", a seção "Conexão Bluetooth com o analizador" (sem "módulo
+  opcional") e a instrução "pareie o MINI60S... se pedir PIN, consulte o
+  manual do aparelho", com 2 pareados e os botões; a tela de teste Bluetooth
+  mostrou os textos novos; o simulador conectou. Nenhuma issue aberta.
 - Falta a confirmação do proprietário (Samsung SM-G780G) na 0.3.9.
 
 ## 5. Limitações
@@ -71,4 +83,10 @@ pareados, abrindo o socket SPP e identificando o analisador com o comando
 
 ## 6. Release
 
-A preencher após a publicação da tag `v0.3.9`.
+- Tag `v0.3.9` no commit `093611a`; run `53000713336` (sucesso).
+- Assets: `antennalab-0.3.9.apk` (4.782.153 bytes), `antennalab-0.3.9.apk.sha256`,
+  `update.json` (versionCode 11, versionName 0.3.9, SHA-256 `0ffed051...`,
+  publicado em 2026-12-31T16:43:18Z).
+- Baixados e conferidos em `release-0.3.9`; assinatura igual à das versões
+  anteriores (`9c1230c2...`).
+- Nenhuma issue aberta; a #16 (teste da 0.3.8 no POCO) continua fechada.
